@@ -1,0 +1,25 @@
+# --- secrets: never commit ---
+.env
+cloudflare/.dev.vars
+cloudflare/.reviewer-password
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# --- app data (ledger, uploaded files, page images) ---
+data/
+
+# --- Cloudflare build and tools ---
+cloudflare/node_modules/
+cloudflare/.wrangler/
+cloudflare/public/
+cloudflare/test/fixtures/
+
+# --- generated / local only ---
+benchmark/results/run.log
+.DS_Store

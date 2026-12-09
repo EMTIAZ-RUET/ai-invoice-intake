@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.pdf binary
+*.jpg binary
+*.png binary
+
+# Generated files: hidden from diffs and language stats on GitHub
+cloudflare/src/core/prompt.js linguist-generated=true
+cloudflare/src/core/master.js linguist-generated=true
+cloudflare/package-lock.json linguist-generated=true
+benchmark/cache/calls.jsonl linguist-generated=true
+benchmark/results/*.json linguist-generated=true
