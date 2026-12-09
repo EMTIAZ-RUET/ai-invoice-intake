@@ -1,0 +1,19 @@
+{
+  // The full invoice-intake system on Cloudflare Pages (free plan): https://invoice-intake-demo-crf.pages.dev
+  // Build with `python scripts/build_cloudflare.py` (or `make deploy`, which also publishes).
+  // Secrets (never in this file): LITOL_API_KEY (the AI key) and ACTION_TOKEN (the reviewer password):
+  //   npx wrangler pages secret put LITOL_API_KEY --project-name invoice-intake-demo
+  "name": "invoice-intake-demo",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "invoice-intake", "database_id": "e0fbc3b8-5114-4b0e-8e3f-115eadc0f837" }
+  ],
+  "vars": {
+    "EXTRACTION_MODELS": "deepseek/deepseek-v4.1-flash,zhipu/glm-5.3-flash,minimax/minimax-m3",
+    "CONSENSUS_POLICY": "majority",
+    "AUTO_REGISTER": "true",
+    "MIN_SCAN_DPI": "90",
+    "WORK_SLOTS": "1"
+  }
+}

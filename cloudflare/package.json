@@ -1,0 +1,21 @@
+{
+  "name": "invoice-intake-demo",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/",
+    "build": "node build.mjs",
+    "dev": "wrangler pages dev public --port 8788 --ip 127.0.0.1",
+    "deploy": "wrangler pages deploy --branch main --commit-dirty=true",
+    "e2e": "node test/e2e.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438",
+    "puppeteer-core": "26.0.0",
+    "wrangler": "4.171.1"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  }
+}
