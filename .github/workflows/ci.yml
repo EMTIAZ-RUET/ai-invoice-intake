@@ -1,0 +1,31 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check invoice_intake benchmark tests scripts
+      - run: pytest
+  cloudflare:
+    # The Cloudflare (JavaScript) version must give the same answers as the Python code.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/make_parity_fixtures.py
+      - run: python scripts/sync_cloudflare.py && git diff --exit-code cloudflare/src/core
+      - run: npm ci && npm test && npm run build
+        working-directory: cloudflare
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t invoice-intake .
