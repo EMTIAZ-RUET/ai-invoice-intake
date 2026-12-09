@@ -1,0 +1,557 @@
+[
+ {
+  "system": "deepseek-v4.1-flash",
+  "models": [
+   "deepseek/deepseek-v4.1-flash"
+  ],
+  "cascade": false,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9837962962962963,
+  "doc_exact": 0.7222222222222222,
+  "doc_money_exact": 0.8888888888888888,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.0,
+  "calls_per_invoice": 1.0,
+  "p50_latency_s": 7.416666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 0.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9560185185185185,
+    "doc_exact": 0.3333333333333333,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "pair:deepseek-v4.1-flash+glm-5.3-flash",
+  "models": [
+   "deepseek/deepseek-v4.1-flash",
+   "zhipu/glm-5.3-flash"
+  ],
+  "cascade": false,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9837962962962963,
+  "doc_exact": 0.7222222222222222,
+  "doc_money_exact": 0.8888888888888888,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.0013473333333333334,
+  "calls_per_invoice": 2.0,
+  "p50_latency_s": 7.416666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 0.3333333333333333,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9560185185185185,
+    "doc_exact": 0.3333333333333333,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "cascade:deepseek-v4.1-flash+glm-5.3-flash>minimax-m3",
+  "models": [
+   "deepseek/deepseek-v4.1-flash",
+   "zhipu/glm-5.3-flash",
+   "minimax/minimax-m3"
+  ],
+  "cascade": true,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9837962962962963,
+  "doc_exact": 0.75,
+  "doc_money_exact": 0.9166666666666666,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.0021623055555555558,
+  "calls_per_invoice": 2.388888888888889,
+  "p50_latency_s": 7.416666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 0.6666666666666666,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9560185185185185,
+    "doc_exact": 0.4166666666666667,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "cascade:deepseek-v4.1-flash+minimax-m3>glm-5.3-flash",
+  "models": [
+   "deepseek/deepseek-v4.1-flash",
+   "minimax/minimax-m3",
+   "zhipu/glm-5.3-flash"
+  ],
+  "cascade": true,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9837962962962963,
+  "doc_exact": 0.75,
+  "doc_money_exact": 0.9166666666666666,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.0031494722222222223,
+  "calls_per_invoice": 2.5,
+  "p50_latency_s": 7.416666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 1.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9560185185185185,
+    "doc_exact": 0.4166666666666667,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "cascade:glm-5.3-flash+deepseek-v4.1-flash>minimax-m3",
+  "models": [
+   "zhipu/glm-5.3-flash",
+   "deepseek/deepseek-v4.1-flash",
+   "minimax/minimax-m3"
+  ],
+  "cascade": true,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9822530864197532,
+  "doc_exact": 0.8055555555555555,
+  "doc_money_exact": 0.8888888888888888,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.0021623055555555558,
+  "calls_per_invoice": 2.388888888888889,
+  "p50_latency_s": 7.416666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 0.6666666666666666,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9467592592592593,
+    "doc_exact": 0.4166666666666667,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "cascade:glm-5.3-flash+minimax-m3>deepseek-v4.1-flash",
+  "models": [
+   "zhipu/glm-5.3-flash",
+   "minimax/minimax-m3",
+   "deepseek/deepseek-v4.1-flash"
+  ],
+  "cascade": true,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9822530864197532,
+  "doc_exact": 0.8055555555555555,
+  "doc_money_exact": 0.8888888888888888,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.003986249999999999,
+  "calls_per_invoice": 2.5555555555555554,
+  "p50_latency_s": 6.456666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 1.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9467592592592593,
+    "doc_exact": 0.4166666666666667,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "cascade:minimax-m3+deepseek-v4.1-flash>glm-5.3-flash",
+  "models": [
+   "minimax/minimax-m3",
+   "deepseek/deepseek-v4.1-flash",
+   "zhipu/glm-5.3-flash"
+  ],
+  "cascade": true,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9537037037037037,
+  "doc_exact": 0.611111111111111,
+  "doc_money_exact": 0.8888888888888888,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.0031494722222222223,
+  "calls_per_invoice": 2.5,
+  "p50_latency_s": 7.416666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 1.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.8703703703703703,
+    "doc_exact": 0.08333333333333333,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9907407407407407,
+    "doc_exact": 0.75,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "cascade:minimax-m3+glm-5.3-flash>deepseek-v4.1-flash",
+  "models": [
+   "minimax/minimax-m3",
+   "zhipu/glm-5.3-flash",
+   "deepseek/deepseek-v4.1-flash"
+  ],
+  "cascade": true,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9529320987654321,
+  "doc_exact": 0.611111111111111,
+  "doc_money_exact": 0.8888888888888888,
+  "decision_accuracy": 0.75,
+  "auto_rate": 0.4444444444444444,
+  "usd_per_invoice": 0.003986249999999999,
+  "calls_per_invoice": 2.5555555555555554,
+  "p50_latency_s": 6.456666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 1.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.8680555555555556,
+    "doc_exact": 0.08333333333333333,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9907407407407407,
+    "doc_exact": 0.75,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "glm-5.3-flash",
+  "models": [
+   "zhipu/glm-5.3-flash"
+  ],
+  "cascade": false,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9783950617283951,
+  "doc_exact": 0.7777777777777778,
+  "doc_money_exact": 0.8333333333333334,
+  "decision_accuracy": 0.6944444444444445,
+  "auto_rate": 0.38888888888888884,
+  "usd_per_invoice": 0.0013473333333333334,
+  "calls_per_invoice": 1.0,
+  "p50_latency_s": 4.066666666666666,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 0.3333333333333333,
+  "handwriting_false_alarms": 0,
+  "usd_complete": true,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 1.0,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9351851851851852,
+    "doc_exact": 0.3333333333333333,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 0.8333333333333334,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "pair:deepseek-v4.1-flash+minimax-m3",
+  "models": [
+   "deepseek/deepseek-v4.1-flash",
+   "minimax/minimax-m3"
+  ],
+  "cascade": false,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9837962962962963,
+  "doc_exact": 0.7222222222222222,
+  "doc_money_exact": 0.8888888888888888,
+  "decision_accuracy": 0.6944444444444443,
+  "auto_rate": 0.3888888888888889,
+  "usd_per_invoice": 0.002639111111111111,
+  "calls_per_invoice": 2.0,
+  "p50_latency_s": 7.416666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 1.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": false,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 0.9166666666666666,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9560185185185185,
+    "doc_exact": 0.3333333333333333,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 0.9166666666666666,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "pair:glm-5.3-flash+minimax-m3",
+  "models": [
+   "zhipu/glm-5.3-flash",
+   "minimax/minimax-m3"
+  ],
+  "cascade": false,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9783950617283951,
+  "doc_exact": 0.7777777777777778,
+  "doc_money_exact": 0.8333333333333334,
+  "decision_accuracy": 0.6944444444444443,
+  "auto_rate": 0.3888888888888889,
+  "usd_per_invoice": 0.003986249999999999,
+  "calls_per_invoice": 2.0,
+  "p50_latency_s": 4.346666666666667,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 1.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": true,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 0.9166666666666666,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.9351851851851852,
+    "doc_exact": 0.3333333333333333,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 1.0,
+    "doc_exact": 1.0,
+    "decision_accuracy": 0.9166666666666666,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ },
+ {
+  "system": "minimax-m3",
+  "models": [
+   "minimax/minimax-m3"
+  ],
+  "cascade": false,
+  "runs": 3,
+  "variants": [
+   "clean",
+   "lowres",
+   "skew"
+  ],
+  "field_accuracy": 0.9390432098765432,
+  "doc_exact": 0.5277777777777778,
+  "doc_money_exact": 0.611111111111111,
+  "decision_accuracy": 0.6111111111111112,
+  "auto_rate": 0.3333333333333333,
+  "usd_per_invoice": 0.002639111111111111,
+  "calls_per_invoice": 1.0,
+  "p50_latency_s": 3.65,
+  "unsafe_auto_registrations": 0,
+  "handwriting_recall": 1.0,
+  "handwriting_false_alarms": 0,
+  "usd_complete": true,
+  "by_variant": {
+   "clean": {
+    "field_accuracy": 0.9976851851851852,
+    "doc_exact": 0.9166666666666666,
+    "decision_accuracy": 0.8333333333333334,
+    "unsafe_auto_registrations": 0
+   },
+   "lowres": {
+    "field_accuracy": 0.8379629629629629,
+    "doc_exact": 0.0,
+    "decision_accuracy": 0.25,
+    "unsafe_auto_registrations": 0
+   },
+   "skew": {
+    "field_accuracy": 0.9814814814814815,
+    "doc_exact": 0.6666666666666666,
+    "decision_accuracy": 0.75,
+    "unsafe_auto_registrations": 0
+   }
+  }
+ }
+]

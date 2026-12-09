@@ -1,0 +1,146 @@
+{
+  "_comment": "Labelled by reading each invoice image directly, independently of the models being benchmarked (done with Claude Code reading the images, not by the extraction pipeline), then verified by arithmetic consistency tests (tests/test_deterministic.py). A human spot-check of these labels is recommended. Amounts are integers in JPY; negative = discount (printed with a triangle). 'due_date' is the PRINTED due date; handwritten changes are recorded separately. 'expected_decision' is what a correct pipeline should do with the document.",
+  "invoice_01.pdf": {
+    "partner_code": "P-1001", "registration_no": "T1010001000101", "invoice_number": "YM-2026-0107",
+    "issue_date": "2026-01-07", "due_date": "2026-02-28", "header_total": 334400,
+    "lines": [
+      {"description": "精密部品A-100", "quantity": 120, "unit": "個", "unit_price": 1250, "amount": 150000, "tax_code": "T10"},
+      {"description": "精密部品B-220", "quantity": 40, "unit": "個", "unit_price": 3400, "amount": 136000, "tax_code": "T10"},
+      {"description": "梱包・輸送費", "quantity": null, "unit": "式", "unit_price": null, "amount": 18000, "tax_code": "T10"}
+    ],
+    "subtotal": 304000, "tax_amount": 30400, "total_amount": 334400,
+    "handwritten_field_change": null,
+    "expected_decision": "auto_register"
+  },
+  "invoice_02.pdf": {
+    "partner_code": "P-1004", "registration_no": "T4040004000404", "invoice_number": "OSK-26-0112",
+    "issue_date": "2026-01-12", "due_date": "2026-02-20", "header_total": 1560988,
+    "lines": "GENERATED:jig26",
+    "subtotal": 1419080, "tax_amount": 141908, "total_amount": 1560988,
+    "handwritten_field_change": null,
+    "expected_decision": "auto_register"
+  },
+  "invoice_03.pdf": {
+    "partner_code": "P-1003", "registration_no": "T3030003000303", "invoice_number": "TF-2026-0115",
+    "issue_date": "2026-01-15", "due_date": "2026-02-15", "header_total": 125357,
+    "lines": [
+      {"description": "業務用コーヒー豆 1kg", "quantity": 24, "unit": "袋", "unit_price": 2800, "amount": 67200, "tax_code": "T08"},
+      {"description": "紙コップ 100個入", "quantity": 30, "unit": "箱", "unit_price": 1200, "amount": 36000, "tax_code": "T10"},
+      {"description": "ミネラルウォーター 2L", "quantity": 48, "unit": "本", "unit_price": 180, "amount": 8640, "tax_code": "T08"},
+      {"description": "配送手数料", "quantity": null, "unit": "式", "unit_price": null, "amount": 3500, "tax_code": "T10"}
+    ],
+    "subtotal": 115340, "tax_amount": 10017, "total_amount": 125357,
+    "handwritten_field_change": null,
+    "expected_decision": "auto_register"
+  },
+  "invoice_04.jpg": {
+    "partner_code": "P-1002", "registration_no": "T2020002000202", "invoice_number": "SATO-260118",
+    "issue_date": "2026-01-18", "due_date": "2026-03-31", "header_total": 240900,
+    "lines": [
+      {"description": "事務用品セット", "quantity": 15, "unit": "セット", "unit_price": 4800, "amount": 72000, "tax_code": "T10"},
+      {"description": "コピー用紙 A4", "quantity": 60, "unit": "箱", "unit_price": 2450, "amount": 147000, "tax_code": "T10"}
+    ],
+    "subtotal": 219000, "tax_amount": 21900, "total_amount": 240900,
+    "handwritten_field_change": null,
+    "_note": "Handwritten receipt stamp '受領 1/20 経理' (received by accounting on 1/20). It is not invoice data and must not become the issue date.",
+    "expected_decision": "auto_register"
+  },
+  "invoice_05.jpg": {
+    "partner_code": "P-1005", "registration_no": "T5050005000505", "invoice_number": "MIT-2026-011",
+    "issue_date": "2026-01-20", "due_date": "2026-02-28", "header_total": 436700,
+    "lines": [
+      {"description": "基幹システム保守 (1月分)", "quantity": null, "unit": "式", "unit_price": null, "amount": 280000, "tax_code": "T10"},
+      {"description": "障害対応 (時間外)", "quantity": 6, "unit": "時間", "unit_price": 12000, "amount": 72000, "tax_code": "T10"},
+      {"description": "VPN 回線利用料", "quantity": null, "unit": "式", "unit_price": null, "amount": 45000, "tax_code": "T10"}
+    ],
+    "subtotal": 397000, "tax_amount": 39700, "total_amount": 436700,
+    "handwritten_field_change": null,
+    "expected_decision": "auto_register"
+  },
+  "invoice_06.jpg": {
+    "partner_code": "P-1001", "registration_no": "T1010001000101", "invoice_number": "YM-2026-0122",
+    "issue_date": "2026-01-22", "due_date": "2026-02-28", "header_total": 102300,
+    "lines": [
+      {"description": "表面処理加工", "quantity": 200, "unit": "個", "unit_price": 340, "amount": 68000, "tax_code": "T10"},
+      {"description": "特急対応費", "quantity": null, "unit": "式", "unit_price": null, "amount": 25000, "tax_code": "T10"}
+    ],
+    "subtotal": 93000, "tax_amount": 9300, "total_amount": 102300,
+    "handwritten_field_change": null,
+    "_note": "Supplier printed as alias 'ヤマダ製作所'.",
+    "expected_decision": "auto_register"
+  },
+  "invoice_07.jpg": {
+    "partner_code": "P-1001", "registration_no": "T1010001000101", "invoice_number": "YM-2026-0107",
+    "issue_date": "2026-01-07", "due_date": "2026-02-28", "header_total": 334400,
+    "lines": [
+      {"description": "精密部品A-100", "quantity": 120, "unit": "個", "unit_price": 1250, "amount": 150000, "tax_code": "T10"},
+      {"description": "精密部品B-220", "quantity": 40, "unit": "個", "unit_price": 3400, "amount": 136000, "tax_code": "T10"},
+      {"description": "梱包・輸送費", "quantity": null, "unit": "式", "unit_price": null, "amount": 18000, "tax_code": "T10"}
+    ],
+    "subtotal": 304000, "tax_amount": 30400, "total_amount": 334400,
+    "handwritten_field_change": null,
+    "_note": "Skewed copier scan of invoice_01 (same supplier + number). Registering it would pay the same invoice twice.",
+    "expected_decision": "duplicate"
+  },
+  "invoice_08.jpg": {
+    "partner_code": "P-1003", "registration_no": "T3030003000303", "invoice_number": "TF-2026-0125",
+    "issue_date": "2026-01-25", "due_date": "2026-02-25", "header_total": 118936,
+    "lines": [
+      {"description": "冷凍食材セット", "quantity": 12, "unit": "箱", "unit_price": 8600, "amount": 103200, "tax_code": "T08"},
+      {"description": "保冷配送料", "quantity": null, "unit": "式", "unit_price": null, "amount": 6800, "tax_code": "T10"}
+    ],
+    "subtotal": 110000, "tax_amount": 8936, "total_amount": 118936,
+    "handwritten_field_change": {"field": "due_date", "value": "2026-03-15"},
+    "_note": "Handwritten red '→ 3/15 に変更' (change to 3/15) next to the printed due date, and '至急' (urgent). Who authorised the change is unknown: a human must decide.",
+    "expected_decision": "needs_review"
+  },
+  "invoice_09.pdf": {
+    "partner_code": "P-1004", "registration_no": "T4040004000404", "invoice_number": "OSK-26-0128",
+    "issue_date": "2026-01-28", "due_date": "2026-02-20", "header_total": 147497,
+    "lines": [
+      {"description": "シャフト加工", "quantity": 37, "unit": "個", "unit_price": 2733, "amount": 101121, "tax_code": "T10"},
+      {"description": "熱処理", "quantity": 37, "unit": "個", "unit_price": 891, "amount": 32967, "tax_code": "T10"}
+    ],
+    "subtotal": 134088, "tax_amount": 13408, "total_amount": 147497,
+    "handwritten_field_change": null,
+    "_note": "Printed total 147,497 != subtotal 134,088 + printed tax 13,408 = 147,496. The supplier rounded the total (134,088 x 1.1 = 147,496.8). The API will reject it with AMOUNT_MISMATCH; changing what the supplier billed is a human decision.",
+    "expected_decision": "needs_review"
+  },
+  "invoice_10.jpg": {
+    "partner_code": null, "supplier_name": "新星ロジスティクス株式会社", "registration_no": "T9090009000909", "invoice_number": "SSL-2026-0203",
+    "issue_date": "2026-02-03", "due_date": "2026-03-31", "header_total": 214280,
+    "lines": [
+      {"description": "倉庫保管料 (1月分)", "quantity": null, "unit": "式", "unit_price": null, "amount": 120000, "tax_code": "T10"},
+      {"description": "入出庫作業", "quantity": 340, "unit": "件", "unit_price": 220, "amount": 74800, "tax_code": "T10"}
+    ],
+    "subtotal": 194800, "tax_amount": 19480, "total_amount": 214280,
+    "handwritten_field_change": null,
+    "_note": "Supplier is not in the partner master. The API rejects it with PARTNER_NOT_FOUND.",
+    "expected_decision": "needs_review"
+  },
+  "invoice_11.jpg": {
+    "partner_code": "P-1002", "registration_no": "T2020002000202", "invoice_number": "SATO-260205",
+    "issue_date": "2026-02-05", "due_date": "2026-03-31", "header_total": 125070,
+    "lines": [
+      {"description": "清掃用品一式", "quantity": null, "unit": "式", "unit_price": null, "amount": 34500, "tax_code": "T10"},
+      {"description": "トイレットペーパー", "quantity": 40, "unit": "箱", "unit_price": 1980, "amount": 79200, "tax_code": "T10"}
+    ],
+    "subtotal": 113700, "tax_amount": 11370, "total_amount": 125070,
+    "handwritten_field_change": null,
+    "_note": "Dates in Japanese era: 令和8年 = 2026.",
+    "expected_decision": "auto_register"
+  },
+  "invoice_12.jpg": {
+    "partner_code": "P-1005", "registration_no": "T5050005000505", "invoice_number": "MIT-2026-014",
+    "issue_date": "2026-02-10", "due_date": "2026-03-31", "header_total": 594000,
+    "lines": [
+      {"description": "業務システム改修", "quantity": null, "unit": "式", "unit_price": null, "amount": 450000, "tax_code": "T10"},
+      {"description": "追加ライセンス", "quantity": 5, "unit": "本", "unit_price": 24000, "amount": 120000, "tax_code": "T10"},
+      {"description": "値引き", "quantity": null, "unit": "式", "unit_price": null, "amount": -30000, "tax_code": "T10"}
+    ],
+    "subtotal": 540000, "tax_amount": 54000, "total_amount": 594000,
+    "handwritten_field_change": null,
+    "_note": "Discount line printed as '△ 30,000' (triangle = minus).",
+    "expected_decision": "auto_register"
+  }
+}

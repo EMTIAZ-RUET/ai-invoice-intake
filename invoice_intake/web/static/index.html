@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Intake</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E8%AB%8B%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#fafbfd; --border:#e6e8ef; --text:#111827; --muted:#6b7280; --faint:#9ca3af;
+  --primary:#4f46e5; --primary-2:#7c3aed; --primary-soft:#eef2ff; --primary-text:#4338ca;
+  --ok:#047857; --ok-soft:#ecfdf5; --warn:#b45309; --warn-soft:#fffbeb; --bad:#dc2626; --bad-soft:#fef2f2;
+  --info:#475569; --info-soft:#f1f5f9; --run:#2563eb; --run-soft:#eff6ff;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06); --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+  --radius:14px; --radius-sm:9px;
+}
+[data-theme="dark"] {
+  --bg:#0b1020; --surface:#121a2b; --surface-2:#0f1626; --border:#24304a; --text:#e5e7eb; --muted:#94a3b8; --faint:#64748b;
+  --primary:#818cf8; --primary-2:#a78bfa; --primary-soft:#1e2350; --primary-text:#c7d2fe;
+  --ok:#34d399; --ok-soft:#06261d; --warn:#fbbf24; --warn-soft:#2a1f05; --bad:#f87171; --bad-soft:#2c0f12;
+  --info:#cbd5e1; --info-soft:#1b2436; --run:#60a5fa; --run-soft:#0d1f3c;
+  --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 12px 32px rgba(0,0,0,.45);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { font:14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+       background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+a { color:var(--primary); text-decoration:none; } a:hover { text-decoration:underline; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- top bar ---------- */
+.topbar { position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--surface) 88%, transparent);
+          backdrop-filter:saturate(1.6) blur(10px); border-bottom:1px solid var(--border); }
+.topbar-in { max-width:1440px; margin:0 auto; padding:10px 24px; display:flex; align-items:center; gap:16px; }
+.brand { display:flex; align-items:center; gap:11px; color:var(--text); }
+.brand:hover { text-decoration:none; }
+.logo { width:36px; height:36px; border-radius:10px; display:grid; place-items:center; color:#fff; font-weight:700; font-size:17px;
+        background:linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow:0 4px 12px rgba(79,70,229,.35); }
+.brand b { display:block; font-size:15px; letter-spacing:-.01em; }
+.brand small { display:block; color:var(--muted); font-size:12px; }
+.spacer { flex:1; }
+.navlink { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500; color:var(--muted); text-decoration:none; padding:6px 10px; border-radius:8px; }
+.navlink:hover { background:var(--primary-soft); color:var(--primary-text); }
+@media (max-width:640px) { .navlink span { display:none; } }
+.status-dot { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); padding:5px 10px; border-radius:999px;
+              background:var(--surface-2); border:1px solid var(--border); }
+.status-dot i { width:8px; height:8px; border-radius:50%; background:var(--faint); }
+.status-dot.ok i { background:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.18); }
+.status-dot.bad i { background:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.18); }
+.seg { display:flex; border:1px solid var(--border); border-radius:9px; overflow:hidden; background:var(--surface); }
+.seg button { border:0; border-radius:0; padding:5px 10px; background:transparent; color:var(--muted); font-size:12px; }
+.seg button.on { background:var(--primary-soft); color:var(--primary-text); font-weight:600; }
+.icon-btn { width:34px; height:34px; display:grid; place-items:center; padding:0; }
+
+/* ---------- buttons, inputs ---------- */
+button, .btn { font:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:var(--radius-sm);
+               border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:500; transition:.15s;
+               text-decoration:none !important; white-space:nowrap; }
+button:hover, .btn:hover { border-color:color-mix(in srgb, var(--primary) 35%, var(--border)); }
+button:focus-visible, input:focus-visible, select:focus-visible, .btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+button.primary { background:linear-gradient(135deg, var(--primary), var(--primary-2)); color:#fff; border-color:transparent;
+                 box-shadow:0 4px 14px rgba(79,70,229,.28); }
+button.primary:hover { filter:brightness(1.06); }
+button.ghost { background:transparent; border-color:transparent; color:var(--muted); }
+button.ghost:hover { background:var(--surface-2); color:var(--text); }
+button.danger { color:var(--bad); }
+button:disabled { opacity:.5; cursor:not-allowed; filter:none; box-shadow:none; }
+input, select, textarea { font:inherit; width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:var(--radius-sm);
+                          background:var(--surface); color:var(--text); transition:border-color .15s, background .15s; }
+input:disabled, select:disabled { background:var(--surface-2); color:var(--muted); }
+input.changed, select.changed { border-color:#f59e0b; background:color-mix(in srgb, #f59e0b 8%, var(--surface)); }
+input.num-in { text-align:right; font-variant-numeric:tabular-nums; }
+label.f { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; font-weight:500; }
+svg.i { width:16px; height:16px; flex:none; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ---------- layout ---------- */
+main { max-width:1440px; margin:0 auto; padding:24px; }
+.page-head { display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+.page-head h1 { margin:0; font-size:24px; letter-spacing:-.02em; }
+.page-head p { margin:4px 0 0; color:var(--muted); }
+.actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+.card-pad { padding:18px; }
+.card h2 { font-size:14px; margin:0 0 12px; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; }
+.banner { border-radius:var(--radius); padding:12px 16px; margin-bottom:16px; display:flex; gap:10px; align-items:flex-start; font-size:13px; }
+.banner.info { background:var(--primary-soft); color:var(--primary-text); }
+.banner.warn { background:var(--warn-soft); color:var(--warn); }
+
+/* ---------- stats ---------- */
+.stats { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.stat { padding:14px 16px; display:flex; gap:12px; align-items:center; }
+.stat .ic { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; flex:none; }
+.stat .ic svg { width:19px; height:19px; }
+.stat b { display:block; font-size:22px; line-height:1.1; letter-spacing:-.02em; }
+.stat span { color:var(--muted); font-size:12px; }
+.t-ok { background:var(--ok-soft); color:var(--ok); } .t-warn { background:var(--warn-soft); color:var(--warn); }
+.t-bad { background:var(--bad-soft); color:var(--bad); } .t-run { background:var(--run-soft); color:var(--run); }
+.t-info { background:var(--info-soft); color:var(--info); } .t-pri { background:var(--primary-soft); color:var(--primary-text); }
+
+/* ---------- drop zone ---------- */
+.drop { border:2px dashed var(--border); border-radius:var(--radius); padding:26px; text-align:center; color:var(--muted);
+        background:var(--surface); cursor:pointer; transition:.15s; margin-bottom:18px; }
+.drop:hover, .drop.over { border-color:var(--primary); background:var(--primary-soft); color:var(--primary-text); }
+.drop .big { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; margin:0 auto 10px;
+             background:var(--primary-soft); color:var(--primary); }
+.drop .big svg { width:22px; height:22px; }
+.drop b { color:var(--text); font-size:15px; display:block; }
+.drop.compact { padding:12px; display:flex; align-items:center; justify-content:center; gap:10px; text-align:left; }
+.drop.compact .big { margin:0; width:34px; height:34px; border-radius:10px; }
+.drop.compact b { font-size:14px; display:inline; }
+
+/* ---------- toolbar + list ---------- */
+.toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 14px; border-bottom:1px solid var(--border); }
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { border-radius:999px; padding:5px 11px; font-size:12.5px; background:transparent; border:1px solid var(--border); color:var(--muted); }
+.chip .n { background:var(--surface-2); border-radius:999px; padding:0 7px; margin-left:2px; font-size:11.5px; color:var(--muted); }
+.chip.on { background:var(--text); color:var(--surface); border-color:var(--text); }
+.chip.on .n { background:rgba(255,255,255,.18); color:inherit; }
+.search { position:relative; margin-left:auto; min-width:240px; }
+.search input { padding-left:32px; }
+.search svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--faint); }
+table.list { width:100%; border-collapse:collapse; }
+.list th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--faint); font-weight:600;
+           padding:10px 14px; background:var(--surface-2); border-bottom:1px solid var(--border); }
+.list td { padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.list tr:last-child td { border-bottom:0; }
+.list tr.row { cursor:pointer; transition:background .12s; }
+.list tr.row:hover { background:var(--surface-2); }
+.list .file { display:flex; align-items:center; gap:10px; }
+.file .doc-ic { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; background:var(--info-soft); color:var(--info); flex:none; }
+.file b { display:block; font-weight:600; font-size:13.5px; }
+.file small { color:var(--muted); font-size:12px; }
+.right { text-align:right; }
+.reasons { display:flex; flex-wrap:wrap; gap:4px; }
+.reason { font-size:11.5px; padding:2px 8px; border-radius:6px; background:var(--surface-2); color:var(--muted); border:1px solid var(--border); }
+.pill { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.pill i { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.s-auto_registered, .s-registered { background:var(--ok-soft); color:var(--ok); }
+.s-needs_review { background:var(--warn-soft); color:var(--warn); }
+.s-duplicate, .s-failed { background:var(--bad-soft); color:var(--bad); }
+.s-rejected { background:var(--info-soft); color:var(--info); }
+.s-queued, .s-processing, .s-uploading { background:var(--run-soft); color:var(--run); }
+.spin { width:12px; height:12px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:spin .8s linear infinite; display:inline-block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.empty { text-align:center; padding:56px 20px; color:var(--muted); }
+.empty .big { width:56px; height:56px; border-radius:16px; display:grid; place-items:center; margin:0 auto 12px; background:var(--primary-soft); color:var(--primary); }
+.empty b { display:block; color:var(--text); font-size:16px; margin-bottom:4px; }
+
+/* ---------- detail ---------- */
+.crumb { display:inline-flex; align-items:center; gap:6px; color:var(--muted); margin-bottom:14px; font-weight:500; }
+.facts { display:grid; grid-template-columns: 1.6fr repeat(3, minmax(0,1fr)) 1.2fr; gap:0; }
+.fact { padding:14px 18px; border-left:1px solid var(--border); min-width:0; }
+.fact:first-child { border-left:0; }
+.fact span { display:block; font-size:12px; color:var(--muted); margin-bottom:2px; }
+.fact b { display:block; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fact.total b { font-size:22px; letter-spacing:-.02em; }
+.head-card { margin-bottom:16px; }
+.head-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:16px 18px; border-bottom:1px solid var(--border); }
+.head-top h1 { font-size:18px; margin:0; letter-spacing:-.01em; }
+.meta { display:flex; gap:6px; flex-wrap:wrap; }
+.meta span { font-size:12px; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); padding:2px 8px; border-radius:6px; }
+.split { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.08fr); gap:16px; align-items:start; }
+.viewer { position:sticky; top:76px; }
+.viewer-bar { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--border); }
+.viewer-body { max-height:calc(100vh - 150px); overflow:auto; background:var(--surface-2); border-radius:0 0 var(--radius) var(--radius); padding:14px; }
+.viewer-body img { width:100%; display:block; border-radius:6px; box-shadow:var(--shadow-lg); background:#fff; cursor:zoom-in; }
+.viewer-body.zoom img { width:180%; max-width:none; cursor:zoom-out; }
+.tabs { display:flex; gap:4px; }
+.tabs button { padding:4px 10px; font-size:12px; }
+.tabs button.on { background:var(--primary-soft); color:var(--primary-text); border-color:transparent; font-weight:600; }
+.stack { display:flex; flex-direction:column; gap:14px; }
+.outcome { display:flex; gap:12px; align-items:center; padding:14px 16px; border-radius:var(--radius); font-weight:500; }
+.outcome .ic { width:36px; height:36px; border-radius:10px; display:grid; place-items:center; background:rgba(255,255,255,.55); flex:none; }
+[data-theme="dark"] .outcome .ic { background:rgba(0,0,0,.25); }
+.outcome small { display:block; font-weight:400; opacity:.85; }
+.issue { display:flex; gap:12px; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--surface); }
+.issue + .issue { margin-top:8px; }
+.issue .ic { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; flex:none; }
+.issue.block { border-color:color-mix(in srgb, var(--bad) 30%, var(--border)); }
+.issue.block .ic { background:var(--bad-soft); color:var(--bad); }
+.issue.review { border-color:color-mix(in srgb, var(--warn) 30%, var(--border)); }
+.issue.review .ic { background:var(--warn-soft); color:var(--warn); }
+.issue.info .ic { background:var(--info-soft); color:var(--info); }
+.issue b { display:block; font-size:13.5px; }
+.issue .msg { color:var(--muted); font-size:12.5px; margin-top:2px; word-break:break-word; }
+.issue .todo { font-size:12.5px; margin-top:6px; }
+.issue label.ack { display:inline-flex; align-items:center; gap:7px; margin-top:8px; font-size:12.5px; font-weight:600; cursor:pointer;
+                   padding:5px 10px; border-radius:8px; background:var(--warn-soft); color:var(--warn); }
+.issue label.ack input { width:auto; margin:0; accent-color:var(--warn); }
+.allgood { display:flex; gap:10px; align-items:center; padding:12px 14px; border-radius:11px; background:var(--ok-soft); color:var(--ok); font-weight:600; }
+.grid2 { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 14px; }
+.lines { width:100%; border-collapse:collapse; }
+.lines th { font-size:11.5px; color:var(--faint); text-align:left; font-weight:600; padding:0 4px 6px; text-transform:uppercase; letter-spacing:.03em; }
+.lines td { padding:3px; }
+.lines input, .lines select { padding:6px 8px; }
+.checks { display:grid; gap:8px; }
+.check { display:grid; grid-template-columns:22px 1fr auto auto; gap:10px; align-items:center; padding:9px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); font-size:13px; }
+.check .mark { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; }
+.check.ok .mark { background:var(--ok-soft); color:var(--ok); } .check.bad .mark { background:var(--bad-soft); color:var(--bad); }
+.check .v { color:var(--muted); font-size:12px; }
+.check b { font-variant-numeric:tabular-nums; }
+.actionbar { position:sticky; bottom:12px; z-index:5; display:flex; gap:10px; align-items:center; padding:12px; border-radius:var(--radius);
+             background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-lg); flex-wrap:wrap; }
+.actionbar input { max-width:220px; }
+.actionbar .hint { font-size:12.5px; color:var(--muted); flex:1; min-width:160px; }
+details.more { border-top:1px solid var(--border); }
+details.more:first-child { border-top:0; }
+details.more summary { cursor:pointer; padding:12px 16px; font-weight:600; list-style:none; display:flex; align-items:center; gap:8px; }
+details.more summary::-webkit-details-marker { display:none; }
+details.more summary::after { content:"›"; margin-left:auto; color:var(--faint); transition:.15s; font-size:18px; }
+details.more[open] summary::after { transform:rotate(90deg); }
+details.more .body { padding:0 16px 14px; }
+pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:10px; overflow:auto; font-size:12px; max-height:340px; margin:6px 0 12px; }
+.mini { width:100%; border-collapse:collapse; font-size:12.5px; }
+.mini td, .mini th { padding:6px 8px; border-bottom:1px solid var(--border); text-align:left; }
+.timeline { list-style:none; margin:0; padding:0; }
+.timeline li { display:flex; gap:10px; padding:6px 0; font-size:12.5px; }
+.timeline li time { color:var(--faint); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; z-index:50;
+         background:#111827; color:#fff; padding:11px 16px; border-radius:11px; box-shadow:var(--shadow-lg); transition:.2s; max-width:min(560px, 92vw); font-weight:500; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.skeleton { height:14px; border-radius:6px; background:linear-gradient(90deg, var(--surface-2), var(--border), var(--surface-2)); background-size:200% 100%; animation:sh 1.2s infinite; }
+@keyframes sh { to { background-position:-200% 0; } }
+@media (max-width:1200px) { .stats { grid-template-columns:repeat(3, minmax(0,1fr)); } .facts { grid-template-columns:repeat(2, minmax(0,1fr)); } .fact { border-left:0; border-top:1px solid var(--border); } }
+@media (max-width:980px) { .split { grid-template-columns:1fr; } .viewer { position:static; } .viewer-body { max-height:none; } .col-hide { display:none; } }
+@media (max-width:640px) { main { padding:14px; } .stats { grid-template-columns:repeat(2, minmax(0,1fr)); } .grid2 { grid-template-columns:1fr; } .search { min-width:100%; } .brand small { display:none; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="#/"><div class="logo">請</div><div><b data-t="app">Invoice Intake</b><small data-t="tagline">AI reads · checks catch mistakes · people decide</small></div></a>
+  <div class="spacer"></div>
+  <a class="navlink" href="/benchmark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg><span data-t="benchmark">Benchmark</span></a>
+  <div class="status-dot" id="health" title=""><i></i><span data-t="checking">Checking…</span></div>
+  <div class="seg" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ja">日本語</button></div>
+  <button class="icon-btn ghost" id="theme" aria-label="Light / dark"></button>
+</div></header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================== icons */
+const I = {
+  upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  stop:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>', copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', back:'<path d="M15 18l-6-6 6-6"/>',
+  download:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>', sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', external:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+};
+const icon = (n, cls="i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+/* =========================================================================== text (EN / 日本語) */
+const T = {
+  en: {
+    app:"Invoice Intake", tagline:"AI reads · checks catch mistakes · people decide", checking:"Checking…", ready:"System ready", notready:"Needs attention",
+    inbox:"Inbox", inbox_sub:"Every invoice you upload is read by AI, checked, and then registered or sent to you.",
+    upload:"Upload invoices", samples:"Load sample invoices", export:"Export CSV", reset:"Reset demo",
+    drop_title:"Drop invoice files here", drop_sub:"or click to choose · PDF, JPG, PNG, TIFF · up to 15 MB each", drop_compact:"Drop more invoices here, or click to choose",
+    st_total:"Invoices", st_reg:"Registered", st_review:"Need you", st_dup:"Duplicates stopped", st_run:"Reading now", st_cost:"AI cost",
+    f_all:"All", f_review:"Need you", f_reg:"Registered", f_dup:"Duplicates", f_run:"Reading", f_failed:"Failed", f_rej:"Rejected",
+    search:"Search file, supplier, number…", col_invoice:"Invoice", col_number:"Invoice no.", col_due:"Due date", col_amount:"Amount (¥)", col_status:"Status", col_why:"Why",
+    empty_title:"No invoices yet", empty_sub:"Drop files above, or load the 12 sample invoices to see how it works.", no_match:"Nothing matches this filter.",
+    uploading:"Uploading", queued:"Waiting", processing:"Reading with AI", auto_registered:"Registered", registered:"Registered (by you)", needs_review:"Needs you",
+    duplicate:"Duplicate – stopped", rejected:"Rejected", failed:"Could not read",
+    back:"Back to inbox", read_by:"Read by", supplier:"Supplier", number:"Invoice no.", issue_date:"Issue date", due_date:"Due date", total:"Total",
+    page:"Page", zoom:"Zoom", original:"Open original",
+    out_auto:"Registered automatically", out_auto_sub:"All checks passed. Accounting ID", out_reg:"Registered after your check", out_reg_sub:"Accounting ID",
+    out_dup:"Stopped: this invoice is already in the system", out_dup_sub:"Paying it would pay the same invoice twice. Nothing was sent to accounting.",
+    out_fail:"The AI could not read this file", out_fail_sub:"This is often a short outage. Try again, or check the file.", retry:"Try again",
+    out_run:"Reading with AI…", out_run_sub:"This usually takes 5–15 seconds. The page updates by itself.",
+    out_rej:"Rejected", out_api:"The accounting system refused it",
+    attention:"What needs your attention", all_good:"All checks passed. Nothing to fix.", notes:"Notes",
+    i_checked:"I checked this", what_to_do:"What to do:",
+    invoice_details:"Invoice details", partner:"Supplier (from the partner list)", printed_as:"Printed as", not_in_list:"— not in the partner list —",
+    lines:"Lines", desc:"Description", qty:"Qty", unit:"Unit", price:"Unit price", amount:"Amount", tax:"Tax", add_line:"Add line",
+    totals:"Totals check", totals_sub:"Recalculated the same way the accounting system does (tax per rate, rounded down).",
+    subtotal:"Subtotal", tax_amount:"Consumption tax", boxed:"Boxed total at the top (御請求金額)", printed:"printed", calculated:"calculated",
+    your_name:"Your name", approve:"Approve & register", reject:"Reject",
+    hint_block:"Fix the red items first (or reject).", hint_review:"Tick each yellow item after you check it.", hint_ok:"Everything checks out.",
+    agreement:"How the AI readers agreed", handwriting:"Handwriting & stamps", raw:"Raw AI output", history:"History",
+    field:"Field", votes:"Agree", dissent:"Different answers", none_reported:"None found.",
+    readonly:"Read-only demo: a snapshot of a real run. Nothing here calls the AI or the accounting system. To use it for real, run:",
+    benchmark:"Benchmark", reject_reason:"Why are you rejecting it? (for example: asked the supplier for a corrected invoice)",
+    need_name:"Please type your name first (it is saved in the history).", reset_confirm:"Delete all processed invoices and start again? (demo only)",
+    uploaded:"Uploaded. The AI is reading them now.", registered_as:"Registered as", refused:"Not registered yet. Please check:", saved:"Saved",
+    sample_loaded:"Sample invoices added. The AI is reading them now.", preparing:"Preparing", in_browser_tiff:"This browser cannot open TIFF files. Please save the file as PDF or JPG.", seconds:"s", conf_problem:"Setup problem",
+  },
+  ja: {
+    app:"請求書取り込み", tagline:"AIが読み取り・チェックでミスを防ぎ・人が判断", checking:"確認中…", ready:"正常に動作中", notready:"要確認",
+    inbox:"受信トレイ", inbox_sub:"アップロードした請求書はAIが読み取り、チェックしてから登録するか、確認をお願いします。",
+    upload:"請求書をアップロード", samples:"サンプル請求書を読み込む", export:"CSV出力", reset:"デモをリセット",
+    drop_title:"ここに請求書ファイルをドロップ", drop_sub:"またはクリックして選択 · PDF・JPG・PNG・TIFF · 1ファイル15MBまで", drop_compact:"請求書を追加（ドロップまたはクリック）",
+    st_total:"請求書", st_reg:"登録済み", st_review:"要確認", st_dup:"重複を阻止", st_run:"読み取り中", st_cost:"AI費用",
+    f_all:"すべて", f_review:"要確認", f_reg:"登録済み", f_dup:"重複", f_run:"読み取り中", f_failed:"失敗", f_rej:"却下",
+    search:"取引先・番号で検索", col_invoice:"請求書", col_number:"請求書番号", col_due:"支払期日", col_amount:"金額（円）", col_status:"状態", col_why:"理由",
+    empty_title:"まだ請求書がありません", empty_sub:"上にファイルをドロップするか、サンプル請求書12件を読み込んでください。", no_match:"条件に合う請求書はありません。",
+    uploading:"アップロード中", queued:"待機中", processing:"AIが読み取り中", auto_registered:"自動登録済み", registered:"確認後に登録済み", needs_review:"要確認",
+    duplicate:"重複のため停止", rejected:"却下", failed:"読み取り失敗",
+    back:"受信トレイに戻る", read_by:"読み取りAI", supplier:"取引先", number:"請求書番号", issue_date:"発行日", due_date:"支払期日", total:"合計",
+    page:"ページ", zoom:"拡大", original:"原本を開く",
+    out_auto:"自動で登録しました", out_auto_sub:"すべてのチェックに合格。会計ID", out_reg:"確認後に登録しました", out_reg_sub:"会計ID",
+    out_dup:"停止：この請求書はすでに受け付けています", out_dup_sub:"登録すると二重払いになります。会計システムには送っていません。",
+    out_fail:"AIがこのファイルを読み取れませんでした", out_fail_sub:"一時的な障害のことが多いです。再試行するか、ファイルを確認してください。", retry:"再試行",
+    out_run:"AIが読み取り中…", out_run_sub:"通常5〜15秒かかります。画面は自動で更新されます。",
+    out_rej:"却下しました", out_api:"会計システムが受け付けませんでした",
+    attention:"確認が必要な項目", all_good:"すべてのチェックに合格しました。", notes:"メモ",
+    i_checked:"確認しました", what_to_do:"対応：",
+    invoice_details:"請求書の内容", partner:"取引先（取引先マスタ）", printed_as:"印字", not_in_list:"— 取引先マスタにありません —",
+    lines:"明細", desc:"品名・摘要", qty:"数量", unit:"単位", price:"単価", amount:"金額", tax:"税区分", add_line:"行を追加",
+    totals:"金額チェック", totals_sub:"会計システムと同じ方法で再計算しています（税率ごと・切り捨て）。",
+    subtotal:"小計", tax_amount:"消費税", boxed:"上部の御請求金額", printed:"印字", calculated:"計算",
+    your_name:"お名前", approve:"承認して登録", reject:"却下",
+    hint_block:"赤い項目を先に直してください（または却下）。", hint_review:"黄色い項目を確認したらチェックを入れてください。", hint_ok:"問題ありません。",
+    agreement:"AI同士の一致状況", handwriting:"手書き・スタンプ", raw:"AIの出力（生データ）", history:"履歴",
+    field:"項目", votes:"一致", dissent:"異なる回答", none_reported:"見つかりませんでした。",
+    readonly:"閲覧専用デモ：実際の処理結果のスナップショットです。AIや会計システムは呼び出しません。実際に使うには：",
+    benchmark:"ベンチマーク", reject_reason:"却下の理由（例：取引先に訂正版を依頼した）",
+    need_name:"先にお名前を入力してください（履歴に残ります）。", reset_confirm:"処理済みの請求書をすべて削除してやり直しますか？（デモ用）",
+    uploaded:"アップロードしました。AIが読み取り中です。", registered_as:"登録番号", refused:"まだ登録できません。確認してください：", saved:"保存しました",
+    sample_loaded:"サンプル請求書を追加しました。AIが読み取り中です。", preparing:"準備中", in_browser_tiff:"このブラウザではTIFFを開けません。PDFかJPGで保存してください。", seconds:"秒", conf_problem:"設定の問題",
+  },
+};
+// Plain-language titles and "what to do" for each check.
+const ISSUES = {
+  TOTAL_MISMATCH:["The total does not add up","合計金額が合いません","Ask the supplier for a corrected invoice, or fix the numbers and tick the box.","取引先に訂正を依頼するか、金額を直してチェックを入れてください。"],
+  SUBTOTAL_MISMATCH:["The lines do not add up to the subtotal","明細の合計が小計と合いません","Compare each line with the paper.","明細を1行ずつ原本と比べてください。"],
+  TAX_MISMATCH:["The tax amount does not match","消費税額が合いません","Check the tax rate of each line (8% or 10%).","各行の税率（8%か10%）を確認してください。"],
+  TAX_BREAKDOWN_MISMATCH:["The tax for one rate does not match","税率ごとの消費税が合いません","Check the tax rate of each line.","各行の税率を確認してください。"],
+  HEADER_TOTAL_MISMATCH:["The boxed total and the total differ","御請求金額と合計が違います","Check both numbers on the paper.","原本の両方の金額を確認してください。"],
+  LINE_ARITHMETIC:["Quantity × price ≠ amount","数量×単価が金額と合いません","Check that line on the paper.","該当行を原本で確認してください。"],
+  LINE_PARTIAL_QTY_PRICE:["Quantity or price missing on a line","数量または単価が抜けています","Fill in the missing value, or clear both.","不足分を入力するか、両方を空にしてください。"],
+  HANDWRITTEN_CHANGE:["Someone wrote a change on the paper","手書きで修正が書かれています","Decide which value is right. Change the field if needed, then tick the box.","どちらが正しいか判断し、必要なら項目を直してチェックを入れてください。"],
+  HANDWRITTEN_NOTE:["Handwritten note (not used)","手書きメモ（データには使いません）","",""],
+  PARTNER_NOT_MATCHED:["Supplier is not in the partner list","取引先マスタにない取引先です","Ask accounting to add this supplier first. It cannot be registered until then.","先に取引先マスタへ登録してもらってください。それまでは登録できません。"],
+  PARTNER_UNCERTAIN:["Supplier is not certain","取引先を確定できません","Check the supplier name and registration number (登録番号).","取引先名と登録番号を確認してください。"],
+  PARTNER_CONFLICT:["Supplier details point to different companies","取引先情報が別の会社を指しています","Check the supplier name and registration number.","取引先名と登録番号を確認してください。"],
+  PARTNER_OVERRIDDEN:["You changed the supplier","取引先を手動で変更しました","Make sure this is the right company.","正しい会社か確認してください。"],
+  DUPLICATE_INVOICE:["Already in the system","すでに受け付け済みの請求書です","Do not register it again – that would pay twice.","再登録しないでください（二重払いになります）。"],
+  DUPLICATE_FILE:["The same file was uploaded before","同じファイルが既にアップロードされています","Nothing to do.","対応は不要です。"],
+  POSSIBLE_DUPLICATE:["Looks like another invoice","他の請求書と重複している可能性","Compare with the invoice named here.","表示されている請求書と比べてください。"],
+  MODEL_DISAGREEMENT:["The AI readers gave different answers","AIの読み取り結果が一致しません","Check this field against the paper.","この項目を原本で確認してください。"],
+  LOW_RESOLUTION_SCAN:["The scan is too blurry to trust","スキャンの解像度が低すぎます","Compare small print (invoice number) with the paper, or scan again at 200 dpi or more.","請求書番号などを原本と比べるか、200dpi以上で再スキャンしてください。"],
+  INVOICE_NUMBER_INCONSISTENT:["Invoice number differs top and bottom","請求書番号が上下で違います","Check the number on the paper.","原本の番号を確認してください。"],
+  UNREADABLE_VALUE:["A value could not be read","読み取れない値があります","Type it in from the paper.","原本を見て入力してください。"],
+  NOT_CROSS_CHECKED:["Only one AI reader worked","AIの確認が1回だけです","Check the main fields against the paper.","主な項目を原本で確認してください。"],
+  DUE_BEFORE_ISSUE:["Due date is before the issue date","支払期日が発行日より前です","Check both dates.","両方の日付を確認してください。"],
+  UNUSUAL_PAYMENT_TERM:["Unusually long payment term","支払期間が通常より長いです","Check the due date.","支払期日を確認してください。"],
+  ISSUE_DATE_IN_FUTURE:["Issue date is in the future","発行日が未来の日付です","Check the issue date.","発行日を確認してください。"],
+  EXTRACTION_FAILED:["The AI could not read the file","AIがファイルを読み取れませんでした","Try again.","再試行してください。"],
+  INTERNAL_ERROR:["Something went wrong","エラーが発生しました","Try again. If it keeps failing, tell IT.","再試行してください。続く場合はIT担当へ。"],
+  API_UNREACHABLE:["The accounting system did not answer","会計システムに接続できません","Try approving again in a minute.","少し待ってから再度承認してください。"],
+};
+const MISSING = ["Information is missing","情報が不足しています","Type it in from the paper.","原本を見て入力してください。"];
+
+let LANG = localStorage.getItem("lang") || ((navigator.language||"").startsWith("ja") ? "ja" : "en");
+const t = k => (T[LANG] && T[LANG][k]) || T.en[k] || k;
+function issueText(code) {
+  const row = ISSUES[code] || (/MISSING|NO_LINES|UNKNOWN/.test(code) ? MISSING : [code, code, "", ""]);
+  return LANG === "ja" ? {title: row[1], todo: row[3]} : {title: row[0], todo: row[2]};
+}
+
+/* =========================================================================== helpers */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen = v => (typeof v === "number") ? v.toLocaleString("ja-JP") : "—";
+const short = m => String(m||"").split("/").pop();
+let CONFIG = {readonly:false, models:[]}, TOKEN = localStorage.getItem("actionToken") || "", timer = null;
+
+function toast(msg, ms=3200) { const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove("show"), ms); }
+async function api(path, opts={}) {
+  opts.headers = {...(opts.headers||{}), ...(TOKEN ? {"X-Action-Token": TOKEN} : {})};
+  if (opts.json !== undefined) { opts.body = JSON.stringify(opts.json); opts.headers["Content-Type"] = "application/json"; }
+  const r = await fetch(path, opts);
+  if (r.status === 401 && CONFIG.token_required) {
+    TOKEN = prompt(LANG === "ja" ? "確認者のパスワード：" : "Reviewer password:") || ""; localStorage.setItem("actionToken", TOKEN);
+    if (TOKEN) return api(path, opts);
+  }
+  if (!r.ok) throw new Error((await r.json().catch(() => ({detail: r.statusText}))).detail || r.statusText);
+  return r.json();
+}
+function pill(status) {
+  const busy = status === "queued" || status === "processing" || status === "uploading";
+  return `<span class="pill s-${esc(status)}">${busy ? '<span class="spin"></span>' : "<i></i>"}${esc(t(status))}</span>`;
+}
+function schedule(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
+
+/* =========================================================================== chrome */
+function applyChrome() {
+  document.documentElement.lang = LANG;
+  $$("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  $$("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("#theme").innerHTML = icon(dark ? "sun" : "moon");
+}
+$$("[data-lang]").forEach(b => b.onclick = () => { LANG = b.dataset.lang; localStorage.setItem("lang", LANG); applyChrome(); route(); });
+(function initTheme() {
+  const saved = localStorage.getItem("theme");
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+})();
+$("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; localStorage.setItem("theme", d.dataset.theme); applyChrome(); };
+
+async function checkHealth() {
+  const el = $("#health");
+  if (CONFIG.readonly) { el.style.display = "none"; return; }
+  try {
+    const r = await fetch("/readyz"); const j = await r.json();
+    el.className = "status-dot " + (j.ready ? "ok" : "bad");
+    const span = el.querySelector("span"); span.dataset.t = j.ready ? "ready" : "notready"; span.textContent = t(span.dataset.t);
+    el.title = j.ready ? "" : [...(j.config||[]), typeof j.accounting_api === "string" ? j.accounting_api : ""].filter(Boolean).join("\n");
+  } catch { el.className = "status-dot bad"; const span = el.querySelector("span"); span.dataset.t = "notready"; span.textContent = t("notready"); }
+}
+
+function banners() {
+  let html = "";
+  if (CONFIG.readonly) html += `<div class="banner info">${icon("info")}<div>${esc(t("readonly"))} <code>docker compose up --build</code> · <a href="/benchmark">${esc(t("benchmark"))} →</a></div></div>`;
+  for (const p of CONFIG.problems || []) html += `<div class="banner warn">${icon("alert")}<div><b>${esc(t("conf_problem"))}:</b> ${esc(p)}</div></div>`;
+  return html;
+}
+
+/* =========================================================================== inbox */
+let FILTER = "all", QUERY = "";
+const FILTERS = [["all","f_all",null],["needs_review","f_review",["needs_review"]],["registered","f_reg",["auto_registered","registered"]],
+                 ["duplicate","f_dup",["duplicate"]],["running","f_run",["uploading","queued","processing"]],["failed","f_failed",["failed"]],["rejected","f_rej",["rejected"]]];
+
+async function renderInbox(first=true) {
+  if (first) $("#app").innerHTML = `${banners()}<div class="card card-pad"><div class="skeleton" style="width:40%"></div><br><div class="skeleton"></div><br><div class="skeleton" style="width:70%"></div></div>`;
+  const [docs, stats] = await Promise.all([api("/api/documents"), api("/api/stats")]);
+  const by = stats.by_status || {};
+  const n = (...s) => s.reduce((a, k) => a + (by[k] || 0), 0);
+  const running = n("uploading", "queued", "processing");
+  const rw = !CONFIG.readonly;
+  const stat = (tone, ic, val, label) => `<div class="card stat"><div class="ic ${tone}">${icon(ic)}</div><div><b class="num">${val}</b><span>${esc(t(label))}</span></div></div>`;
+  const shown = docs.filter(d => {
+    const f = FILTERS.find(x => x[0] === FILTER);
+    if (f[2] && !f[2].includes(d.status)) return false;
+    if (!QUERY) return true;
+    return [d.filename, d.supplier_name, d.partner_code, d.invoice_number].join(" ").toLowerCase().includes(QUERY.toLowerCase());
+  }).reverse();
+
+  const focused = document.activeElement && document.activeElement.id === "q";
+  $("#app").innerHTML = `${banners()}
+    <div class="page-head">
+      <div><h1>${esc(t("inbox"))}</h1><p>${esc(t("inbox_sub"))}</p></div>
+      <div class="spacer"></div>
+      <div class="actions">
+        ${rw ? `<button class="primary" id="pick">${icon("upload")}${esc(t("upload"))}</button>
+                <button id="samples">${icon("sparkle")}${esc(t("samples"))}</button>` : ""}
+        <a class="btn" href="/api/export.csv">${icon("download")}${esc(t("export"))}</a>
+        ${rw ? `<button class="ghost danger" id="reset" title="${esc(t("reset"))}">${icon("trash")}</button>` : ""}
+      </div>
+    </div>
+    <div class="stats">
+      ${stat("t-pri", "inbox", stats.total, "st_total")}
+      ${stat("t-ok", "check", n("auto_registered","registered"), "st_reg")}
+      ${stat("t-warn", "alert", n("needs_review"), "st_review")}
+      ${stat("t-bad", "copy", n("duplicate"), "st_dup")}
+      ${stat("t-run", "clock", running, "st_run")}
+      ${stat("t-info", "coin", "$" + (stats.usd_known || 0).toFixed(4), "st_cost")}
+    </div>
+    ${rw ? `<div class="drop ${docs.length ? "compact" : ""}" id="drop" tabindex="0" role="button">
+        <div class="big">${icon("upload")}</div>
+        ${docs.length ? `<div><b>${esc(t("drop_compact"))}</b></div>` : `<b>${esc(t("drop_title"))}</b><div>${esc(t("drop_sub"))}</div>`}
+        <input type="file" id="file" multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.webp" hidden></div>` : ""}
+    <div class="card">
+      <div class="toolbar">
+        <div class="chips">${FILTERS.map(([key, label, sts]) => {
+          const count = sts ? n(...sts) : stats.total;
+          if (key !== "all" && !count && FILTER !== key) return "";
+          return `<button class="chip ${FILTER===key?"on":""}" data-f="${key}">${esc(t(label))} <span class="n">${count}</span></button>`; }).join("")}</div>
+        <div class="search">${icon("search")}<input id="q" placeholder="${esc(t("search"))}" value="${esc(QUERY)}"></div>
+      </div>
+      ${!docs.length ? `<div class="empty"><div class="big">${icon("inbox")}</div><b>${esc(t("empty_title"))}</b>${esc(t("empty_sub"))}</div>`
+        : !shown.length ? `<div class="empty">${esc(t("no_match"))}</div>`
+        : `<table class="list"><thead><tr><th>${esc(t("col_invoice"))}</th><th class="col-hide">${esc(t("col_number"))}</th><th class="col-hide">${esc(t("col_due"))}</th>
+            <th class="right">${esc(t("col_amount"))}</th><th>${esc(t("col_status"))}</th><th class="col-hide">${esc(t("col_why"))}</th></tr></thead>
+          <tbody>${shown.map(d => `<tr class="row" data-id="${esc(d.id)}">
+            <td><div class="file"><div class="doc-ic">${icon("doc")}</div><div><b>${esc(d.supplier_name || d.filename)}</b>
+              <small>${esc(d.filename)}${d.partner_code ? " · " + esc(d.partner_code) : ""}</small></div></div></td>
+            <td class="col-hide num">${esc(d.invoice_number || "—")}</td><td class="col-hide num">${esc(d.due_date || "—")}</td>
+            <td class="right num"><b>${yen(d.total_amount)}</b></td><td>${pill(d.status)}</td>
+            <td class="col-hide"><div class="reasons">${[...new Set(d.open_issues.map(i => issueText(i.code).title))].slice(0, 2).map(x => `<span class="reason">${esc(x)}</span>`).join("")}
+              ${d.accounting_id ? `<span class="reason">${esc(d.accounting_id)}</span>` : ""}</div></td></tr>`).join("")}</tbody></table>`}
+    </div>`;
+
+  $$("tr.row").forEach(tr => tr.onclick = () => location.hash = "#/doc/" + tr.dataset.id);
+  $$("[data-f]").forEach(b => b.onclick = () => { FILTER = b.dataset.f; renderInbox(false); });
+  const q = $("#q"); q.oninput = () => { QUERY = q.value; clearTimeout(q._h); q._h = setTimeout(() => renderInbox(false), 200); };
+  if (focused) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  if (rw) {
+    const drop = $("#drop"), file = $("#file");
+    drop.onclick = () => file.click(); $("#pick").onclick = () => file.click();
+    drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") file.click(); };
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+    drop.ondragleave = () => drop.classList.remove("over");
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); upload(e.dataTransfer.files); };
+    file.onchange = () => upload(file.files);
+    $("#samples").onclick = async () => {
+      try {
+        if (CONFIG.client_render) {
+          const files = await Promise.all((CONFIG.samples || []).map(async name => new File([await (await fetch("/samples/" + name)).blob()], name)));
+          await uploadAll(files); toast(t("sample_loaded"));
+        } else { await api("/api/process-inbox", {method:"POST"}); toast(t("sample_loaded")); }
+      } catch (e) { toast(e.message, 5000); }
+      renderInbox(false);
+    };
+    $("#reset").onclick = async () => { if (!confirm(t("reset_confirm"))) return; try { await api("/api/reset", {method:"POST"}); } catch (e) { toast(e.message); } renderInbox(false); };
+  }
+  if (location.hash === "" || location.hash === "#/") schedule(() => renderInbox(false).catch(() => {}), running ? 1500 : 10000);
+}
+
+async function upload(files) {
+  if (!files || !files.length) return;
+  try {
+    if (CONFIG.client_render) await uploadAll([...files]);
+    else { const fd = new FormData(); [...files].forEach(f => fd.append("files", f)); await api("/api/upload", {method:"POST", body:fd}); }
+    toast(t("uploaded"));
+  } catch (e) { toast(e.message, 6000); }
+  renderInbox(false);
+}
+
+/* ---------------------------------------------------------------------------
+   Cloud mode (CONFIG.client_render): the browser turns each file into page images, like the Python app does on the
+   server (PDF at 2x, longest edge 1800 px, JPEG 85%, text layer if the PDF has one), then sends them in parts. */
+const MAX_EDGE = 1800, JPEG_QUALITY = 0.85, MIN_TEXT_CHARS = 40, PART_BYTES = 700 * 1024;
+let pdfjsLib = null;
+async function pdfjs() {
+  if (!pdfjsLib) {
+    pdfjsLib = await import("/vendor/pdfjs/pdf.min.mjs");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
+  }
+  return pdfjsLib;
+}
+function toJpeg(source, w, h) {
+  const scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(source, 0, 0, c.width, c.height);
+  return {b64: c.toDataURL("image/jpeg", JPEG_QUALITY).split(",")[1], size: [c.width, c.height]};
+}
+async function readInBrowser(file, bytes) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".pdf")) {
+    const lib = await pdfjs();
+    const pdf = await lib.getDocument({data: bytes.slice(), cMapUrl: "/vendor/pdfjs/cmaps/", cMapPacked: true,
+      standardFontDataUrl: "/vendor/pdfjs/standard_fonts/", wasmUrl: "/vendor/pdfjs/wasm/", iccUrl: "/vendor/pdfjs/iccs/"}).promise;
+    const pages = [], texts = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n), vp = page.getViewport({scale: 2});
+      const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      await page.render({canvas: c, canvasContext: c.getContext("2d"), viewport: vp, background: "#ffffff"}).promise;
+      pages.push(toJpeg(c, c.width, c.height));
+      const tc = await page.getTextContent();
+      texts.push(tc.items.map(i => (i.str || "") + (i.hasEOL ? "\n" : "")).join(""));
+    }
+    const text = texts.map(x => x.trim()).join("\n\n--- page break ---\n\n").trim();
+    const hasText = text.replaceAll("--- page break ---", "").trim().length >= MIN_TEXT_CHARS;
+    return {pages, text_layer: hasText ? text : null, source_kind: hasText ? "pdf_text" : "pdf_scan"};
+  }
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation: "from-image"}); }
+  catch (e) { throw new Error(/\.tiff?$/.test(name) ? t("in_browser_tiff") : `${file.name}: ${e.message}`); }
+  return {pages: [toJpeg(bmp, bmp.width, bmp.height)], text_layer: null, source_kind: "image"};
+}
+function b64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
+async function uploadOne(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!bytes.length) throw new Error(`${file.name}: the file is empty`);
+  if (bytes.length > 15 * 1024 * 1024) throw new Error(`${file.name}: the file is larger than 15 MB`);
+  const sha256 = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(x => x.toString(16).padStart(2, "0")).join("");
+  const read = await readInBrowser(file, bytes);
+  const parts = []; for (let i = 0; i < bytes.length; i += PART_BYTES) parts.push(bytes.subarray(i, i + PART_BYTES));
+  const {id} = await api("/api/documents", {method: "POST", json: {filename: file.name, size: bytes.length, sha256,
+    source_kind: read.source_kind, page_count: read.pages.length, page_sizes: read.pages.map(p => p.size),
+    chunk_count: parts.length, text_layer: read.text_layer}});
+  for (const [n, p] of read.pages.entries()) await api(`/api/documents/${id}/pages/${n}`, {method: "PUT", body: p.b64, headers: {"Content-Type": "text/plain"}});
+  for (const [n, part] of parts.entries()) await api(`/api/documents/${id}/chunks/${n}`, {method: "PUT", body: b64(part), headers: {"Content-Type": "text/plain"}});
+  return api(`/api/documents/${id}/submit`, {method: "POST"});
+}
+async function uploadAll(files) {
+  const errors = [];
+  for (const [i, f] of files.entries()) {
+    toast(`${t("preparing")} ${i + 1}/${files.length}: ${f.name}`, 60000);
+    try { await uploadOne(f); } catch (e) { errors.push(e.message); }
+    if (i === 0) renderInbox(false).catch(() => {});
+  }
+  pump();
+  if (errors.length) throw new Error(errors.join(" · "));
+}
+/* Any open screen keeps the queue moving: ask the server to read the next waiting invoice. The server reads one
+   at a time (keeps the AI load low) and refuses extra requests while it is busy. */
+let pumping = false;
+async function pump() {
+  if (!CONFIG.client_render || pumping || document.hidden) return;
+  pumping = true;
+  try {
+    for (let i = 0; i < 50; i++) {
+      const r = await api("/api/work", {method: "POST"});
+      if (!r.processed) break;
+      if (location.hash === "" || location.hash === "#/") renderInbox(false).catch(() => {});
+      else if (DOC && DOC.id === r.processed.id) route();
+    }
+  } catch (e) { /* try again on the next tick */ }
+  finally { pumping = false; }
+}
+
+/* =========================================================================== document */
+let DOC = null, PAGE = 0;
+async function renderDoc(id, first=true) {
+  DOC = await api("/api/documents/" + id);
+  const p = DOC.payload || {partner_code:null, invoice_number:"", issue_date:"", due_date:"", lines:[], subtotal:null, tax_amount:null, total_amount:null};
+  const res = DOC.result || {}, rec = res.record || {}, st = DOC.status;
+  const busy = st === "queued" || st === "processing" || st === "uploading";
+  const editable = st === "needs_review" && !CONFIG.readonly;
+  const pages = res.page_count || 1;
+  if (first) PAGE = 0;
+  const partner = DOC.partners.find(x => x.partner_code === p.partner_code);
+  const models = (res.extractions || []).map(e => short(e.model) + (e.error ? " ✕" : "")).join(", ");
+  const dis = editable ? "" : "disabled";
+
+  $("#app").innerHTML = `${banners()}
+  <a class="crumb" href="#/">${icon("back")}${esc(t("back"))}</a>
+  <div class="card head-card">
+    <div class="head-top"><h1>${esc(DOC.filename)}</h1>${pill(st)}<div class="spacer"></div>
+      <div class="meta">${models ? `<span>${esc(t("read_by"))}: ${esc(models)}</span>` : ""}${res.processing_s ? `<span>${res.processing_s} ${esc(t("seconds"))}</span>` : ""}
+      ${res.usage && res.usage.usd_known ? `<span>$${res.usage.usd_known.toFixed(4)}</span>` : ""}</div></div>
+    <div class="facts">
+      <div class="fact"><span>${esc(t("supplier"))}</span><b title="${esc(rec.supplier_name||"")}">${esc(partner ? partner.name : (rec.supplier_name || "—"))}</b></div>
+      <div class="fact"><span>${esc(t("number"))}</span><b class="num">${esc(p.invoice_number || "—")}</b></div>
+      <div class="fact"><span>${esc(t("issue_date"))}</span><b class="num">${esc(p.issue_date || "—")}</b></div>
+      <div class="fact"><span>${esc(t("due_date"))}</span><b class="num">${esc(p.due_date || "—")}</b></div>
+      <div class="fact total"><span>${esc(t("total"))}</span><b class="num">¥${yen(p.total_amount)}</b></div>
+    </div>
+  </div>
+  <div class="split">
+    <div class="card viewer">
+      <div class="viewer-bar">
+        ${pages > 1 ? `<div class="tabs">${Array.from({length: pages}, (_, i) => `<button data-page="${i}" class="${i===PAGE?"on":""}">${esc(t("page"))} ${i+1}</button>`).join("")}</div>` : `<span class="meta"><span>${esc(t("page"))} 1</span></span>`}
+        <div class="spacer"></div>
+        <button class="ghost" id="zoom">${icon("zoom")}${esc(t("zoom"))}</button>
+        <a class="btn" href="/api/documents/${esc(DOC.id)}/file" target="_blank" rel="noopener">${icon("external")}${esc(t("original"))}</a>
+      </div>
+      <div class="viewer-body" id="viewer"><img id="pageimg" alt="invoice page" src="/api/documents/${esc(DOC.id)}/pages/${PAGE}.jpg"></div>
+    </div>
+    <div class="stack">
+      ${outcome(st)}
+      ${busy ? "" : `<div class="card card-pad"><h2>${icon("alert")}${esc(t("attention"))}</h2><div id="issues"></div></div>`}
+      ${busy || !DOC.payload ? "" : `
+      <div class="card card-pad"><h2>${icon("pen")}${esc(t("invoice_details"))}</h2>
+        <div class="grid2">
+          <div style="grid-column:1/-1"><label class="f">${esc(t("partner"))} · <span style="font-weight:400">${esc(t("printed_as"))}: ${esc(rec.supplier_name||"?")} ${esc(rec.registration_no||"")}</span></label>
+            <select id="f-partner_code" ${dis}><option value="">${esc(t("not_in_list"))}</option>${DOC.partners.map(x => `<option value="${esc(x.partner_code)}" ${x.partner_code===p.partner_code?"selected":""}>${esc(x.partner_code)} · ${esc(x.name)}</option>`).join("")}</select></div>
+          <div><label class="f">${esc(t("number"))}</label><input id="f-invoice_number" value="${esc(p.invoice_number)}" ${dis}></div>
+          <div><label class="f">${esc(t("issue_date"))}</label><input id="f-issue_date" type="date" value="${esc(p.issue_date)}" ${dis}></div>
+          <div><label class="f">${esc(t("due_date"))}</label><input id="f-due_date" type="date" value="${esc(p.due_date)}" ${dis}></div>
+        </div>
+      </div>
+      <div class="card card-pad"><h2>${icon("doc")}${esc(t("lines"))}</h2>
+        <div style="overflow-x:auto"><table class="lines"><thead><tr><th>${esc(t("desc"))}</th><th class="right">${esc(t("qty"))}</th><th>${esc(t("unit"))}</th><th class="right">${esc(t("price"))}</th><th class="right">${esc(t("amount"))}</th><th>${esc(t("tax"))}</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+        ${editable ? `<button class="ghost" id="add-line" style="margin-top:8px">+ ${esc(t("add_line"))}</button>` : ""}
+      </div>
+      <div class="card card-pad"><h2>${icon("check")}${esc(t("totals"))}</h2>
+        <p style="margin:-6px 0 12px;color:var(--muted);font-size:12.5px">${esc(t("totals_sub"))}</p>
+        <div class="grid2" style="margin-bottom:12px">
+          <div><label class="f">${esc(t("subtotal"))} (${esc(t("printed"))})</label><input class="num-in" id="f-subtotal" value="${esc(p.subtotal ?? "")}" ${dis}></div>
+          <div><label class="f">${esc(t("tax_amount"))} (${esc(t("printed"))})</label><input class="num-in" id="f-tax_amount" value="${esc(p.tax_amount ?? "")}" ${dis}></div>
+          <div><label class="f">${esc(t("total"))} (${esc(t("printed"))})</label><input class="num-in" id="f-total_amount" value="${esc(p.total_amount ?? "")}" ${dis}></div>
+          <div><label class="f">${esc(t("boxed"))}</label><input class="num-in" value="${esc(rec.header_total ?? "")}" disabled></div>
+        </div>
+        <div class="checks" id="checks"></div>
+      </div>
+      ${editable ? `<div class="actionbar"><input id="reviewer" placeholder="${esc(t("your_name"))}" value="${esc(localStorage.getItem("reviewer") || "")}">
+        <span class="hint" id="hint"></span><button class="danger" id="reject">${esc(t("reject"))}</button>
+        <button class="primary" id="approve">${icon("check")}${esc(t("approve"))}</button></div>` : ""}`}
+      ${busy ? "" : `<div class="card">
+        <details class="more"><summary>${icon("sparkle")}${esc(t("agreement"))}</summary><div class="body">${agreement(res.agreement)}</div></details>
+        <details class="more"><summary>${icon("pen")}${esc(t("handwriting"))}</summary><div class="body">${(rec.annotations || []).map(a =>
+          `<div class="issue ${a.affects_field === "none" ? "info" : "review"}"><div class="ic">${icon("pen")}</div><div><b>${esc(a.text)}</b>
+           <div class="msg">→ ${esc(a.affects_field)} ${esc(a.proposed_value || "")} · ${esc(short(a.reported_by))}</div></div></div>`).join("") || `<p style="color:var(--muted)">${esc(t("none_reported"))}</p>`}</div></details>
+        <details class="more"><summary>${icon("doc")}${esc(t("raw"))}</summary><div class="body">${(res.extractions || []).map(e =>
+          `<div style="display:flex;gap:8px;align-items:center"><b>${esc(e.model)}</b>${e.usage ? `<span class="meta"><span>${e.usage.tokens_in}+${e.usage.tokens_out} tok · ${e.usage.latency_s}s${e.usage.usd != null ? " · $" + e.usage.usd.toFixed(5) : ""}</span></span>` : ""}</div>
+           ${e.error ? `<div class="issue block"><div class="msg">${esc(e.error)}</div></div>` : `<pre>${esc(JSON.stringify(e.raw, null, 1))}</pre>`}`).join("") || "—"}</div></details>
+        <details class="more"><summary>${icon("clock")}${esc(t("history"))}</summary><div class="body"><ul class="timeline">${(DOC.audit || []).map(a =>
+          `<li><time>${esc(new Date(a.at).toLocaleString(LANG === "ja" ? "ja-JP" : "en-GB"))}</time><span><b>${esc(a.actor || "system")}</b> · ${esc(a.event)}</span></li>`).join("")}</ul></div></details>
+      </div>`}
+    </div>
+  </div>`;
+
+  $$("[data-page]").forEach(b => b.onclick = () => { PAGE = +b.dataset.page; $("#pageimg").src = `/api/documents/${DOC.id}/pages/${PAGE}.jpg`; $$("[data-page]").forEach(x => x.classList.toggle("on", x === b)); });
+  const zoom = () => $("#viewer").classList.toggle("zoom");
+  $("#zoom").onclick = zoom; $("#pageimg").onclick = zoom;
+  const retryBtn = $("#retry");
+  if (retryBtn) retryBtn.onclick = async () => { try { await api(`/api/documents/${DOC.id}/retry`, {method:"POST"}); } catch (e) { toast(e.message); } renderDoc(DOC.id, false); };
+  if (busy) { schedule(() => renderDoc(id, false).catch(() => {}), 2000); return; }
+  if (!DOC.payload) { renderIssues(DOC.issues || []); return; }
+  renderLines(p.lines, editable);
+  renderIssues(DOC.issues || []);
+  recalc();
+  if (editable) {
+    $$("#app .grid2 input, #app .grid2 select").forEach(el => el.addEventListener("input", onEdit));
+    $("#add-line").onclick = () => { const ls = collect().lines; ls.push({description:"", quantity:null, unit:"式", unit_price:null, amount:0, tax_code:"T10"}); renderLines(ls, true); onEdit(); };
+    $("#approve").onclick = approve; $("#reject").onclick = reject;
+  }
+}
+
+function outcome(st) {
+  const box = (tone, ic, title, sub, extra="") => `<div class="outcome ${tone}"><div class="ic">${ic}</div><div style="flex:1">${esc(title)}<small>${sub}</small></div>${extra}</div>`;
+  const apiErr = DOC.api && !DOC.api.success ? DOC.api.error : null;
+  const accId = DOC.api && DOC.api.success ? DOC.api.data.accounting_id : "";
+  if (st === "auto_registered") return box("t-ok", icon("check"), t("out_auto"), `${esc(t("out_auto_sub"))} <b>${esc(accId)}</b>`);
+  if (st === "registered") return box("t-ok", icon("check"), t("out_reg"), `${esc(t("out_reg_sub"))} <b>${esc(accId)}</b>`);
+  if (st === "duplicate") return box("t-bad", icon("copy"), t("out_dup"), esc(t("out_dup_sub")));
+  if (st === "failed") return box("t-bad", icon("stop"), t("out_fail"), esc(t("out_fail_sub")), CONFIG.readonly ? "" : `<button id="retry">${icon("refresh")}${esc(t("retry"))}</button>`);
+  if (st === "queued" || st === "processing" || st === "uploading") return box("t-run", '<span class="spin" style="width:18px;height:18px"></span>', t("out_run"), esc(t("out_run_sub")));
+  if (st === "rejected") return box("t-info", icon("stop"), t("out_rej"), esc(((DOC.audit || []).filter(a => a.event.startsWith("rejected")).pop() || {}).event || ""));
+  if (apiErr) return box("t-bad", icon("alert"), t("out_api"), `<code>${esc(apiErr.code)}</code> ${esc(apiErr.message)}`);
+  return "";
+}
+
+function agreement(ag) {
+  if (!ag || !Object.keys(ag).length) return "—";
+  return `<table class="mini"><tr><th>${esc(t("field"))}</th><th>${esc(t("votes"))}</th><th>${esc(t("dissent"))}</th></tr>${Object.entries(ag).map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td>${v.votes === v.of ? "✓ " : ""}${v.votes}/${v.of}</td><td style="color:var(--muted)">${esc(Array.isArray(v.dissent) ? v.dissent.map(short).join(", ") : Object.entries(v.dissent || {}).map(([m, x]) => short(m) + ": " + x).join(", "))}</td></tr>`).join("")}</table>`;
+}
+
+function renderLines(lines, editable) {
+  const dis = editable ? "" : "disabled";
+  $("#lines").innerHTML = lines.map((l, i) => `<tr>
+    <td style="min-width:150px"><input data-k="description" value="${esc(l.description)}" ${dis}></td>
+    <td style="width:72px"><input class="num-in" data-k="quantity" value="${esc(l.quantity ?? "")}" ${dis}></td>
+    <td style="width:70px"><input data-k="unit" value="${esc(l.unit ?? "")}" ${dis}></td>
+    <td style="width:100px"><input class="num-in" data-k="unit_price" value="${esc(l.unit_price ?? "")}" ${dis}></td>
+    <td style="width:112px"><input class="num-in" data-k="amount" value="${esc(l.amount ?? "")}" ${dis}></td>
+    <td style="width:78px"><select data-k="tax_code" ${dis}><option ${l.tax_code==="T10"?"selected":""}>T10</option><option ${l.tax_code==="T08"?"selected":""}>T08</option></select></td>
+    <td style="width:34px">${editable ? `<button class="ghost icon-btn" data-del="${i}" title="remove">✕</button>` : ""}</td></tr>`).join("");
+  $$("[data-del]").forEach(b => b.onclick = () => { const ls = collect().lines; ls.splice(+b.dataset.del, 1); renderLines(ls, true); onEdit(); });
+  $$("#lines input, #lines select").forEach(el => el.addEventListener("input", onEdit));
+}
+
+const int = v => { const s = String(v ?? "").replace(/[,¥\s円]/g, "").replace(/^[△▲−]/, "-"); return s === "" ? null : (/^-?\d+$/.test(s) ? parseInt(s, 10) : NaN); };
+function collect() {
+  const lines = $$("#lines tr").map(tr => {
+    const g = k => tr.querySelector(`[data-k=${k}]`).value;
+    return {description: g("description").trim(), quantity: int(g("quantity")), unit: g("unit").trim(), unit_price: int(g("unit_price")), amount: int(g("amount")), tax_code: g("tax_code")};
+  });
+  return {partner_code: $("#f-partner_code").value || null, invoice_number: $("#f-invoice_number").value.trim(),
+          issue_date: $("#f-issue_date").value, due_date: $("#f-due_date").value, currency: "JPY", lines,
+          subtotal: int($("#f-subtotal").value), tax_amount: int($("#f-tax_amount").value), total_amount: int($("#f-total_amount").value)};
+}
+
+function recalc() {
+  const p = collect();
+  const sum = p.lines.reduce((a, l) => a + (l.amount || 0), 0);
+  const by = {}; p.lines.forEach(l => by[l.tax_code] = (by[l.tax_code] || 0) + (l.amount || 0));
+  const tax = Object.entries(by).reduce((a, [c, s]) => a + Math.floor(s * (c === "T08" ? 8 : 10) / 100), 0);
+  const row = (label, printed, calc) => { const ok = printed === calc; return `<div class="check ${ok ? "ok" : "bad"}"><span class="mark">${ok ? "✓" : "✕"}</span><span>${esc(label)}</span>
+    <span class="v">${esc(t("printed"))} <b>${yen(printed)}</b></span><span class="v">${esc(t("calculated"))} <b>${yen(calc)}</b></span></div>`; };
+  $("#checks").innerHTML = row(t("subtotal"), p.subtotal, sum) + row(t("tax_amount"), p.tax_amount, tax) + row(t("total"), p.total_amount, sum + tax);
+}
+
+let vTimer;
+function onEdit(e) {
+  if (e && e.target) e.target.classList.add("changed");
+  recalc();
+  clearTimeout(vTimer);
+  vTimer = setTimeout(async () => { try { renderIssues(await api(`/api/documents/${DOC.id}/validate`, {method:"POST", json:{payload: collect()}})); } catch {} }, 350);
+}
+
+function renderIssues(issues) {
+  const el = $("#issues"); if (!el) return;
+  const editable = DOC.status === "needs_review" && !CONFIG.readonly;
+  const open = issues.filter(i => i.severity !== "info"), info = issues.filter(i => i.severity === "info");
+  const card = (i, ack) => { const x = issueText(i.code); return `<div class="issue ${esc(i.severity)}"><div class="ic">${icon(i.severity === "block" ? "stop" : i.severity === "review" ? "alert" : "info")}</div><div style="min-width:0">
+      <b>${esc(x.title)}</b><div class="msg">${esc(i.message)}</div>${x.todo ? `<div class="todo"><b style="display:inline">${esc(t("what_to_do"))}</b> ${esc(x.todo)}</div>` : ""}
+      ${ack && i.severity === "review" ? `<label class="ack"><input type="checkbox" class="ackbox" value="${esc(i.code)}"> ${esc(t("i_checked"))}</label>` : ""}</div></div>`; };
+  el.innerHTML = (open.length ? open.map(i => card(i, editable)).join("") : `<div class="allgood">${icon("check")}${esc(t("all_good"))}</div>`)
+    + (info.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--muted);font-size:12.5px">${esc(t("notes"))} (${info.length})</summary>
+       <div style="margin-top:8px">${info.map(i => card(i, false)).join("")}</div></details>` : "");
+  if (editable && $("#hint")) {
+    const blocked = open.some(i => i.severity === "block");
+    const update = () => {
+      const pending = $$(".ackbox").filter(b => !b.checked).length;
+      $("#approve").disabled = blocked || pending > 0;
+      $("#hint").textContent = blocked ? t("hint_block") : pending ? t("hint_review") : t("hint_ok");
+    };
+    $$(".ackbox").forEach(b => b.onchange = update); update();
+  }
+}
+
+async function approve() {
+  const reviewer = $("#reviewer").value.trim();
+  if (!reviewer) { toast(t("need_name")); $("#reviewer").focus(); return; }
+  localStorage.setItem("reviewer", reviewer);
+  const acknowledged = $$(".ackbox:checked").map(c => c.value);
+  $("#approve").disabled = true;
+  try {
+    const r = await api(`/api/documents/${DOC.id}/approve`, {method:"POST", json:{payload: collect(), reviewer, acknowledged}});
+    if (r.refused) toast(t("refused") + " " + r.refused.map(i => issueText(i.code).title).join(" · "), 5000);
+    else if (r.api && r.api.success) toast(`${t("registered_as")} ${r.api.data.accounting_id}`);
+    else if (r.api) toast(`${t("out_api")}: ${r.api.error.code}`, 5000);
+  } catch (e) { toast(e.message, 5000); }
+  renderDoc(DOC.id, false);
+}
+
+async function reject() {
+  const reviewer = $("#reviewer").value.trim();
+  if (!reviewer) { toast(t("need_name")); $("#reviewer").focus(); return; }
+  const reason = prompt(t("reject_reason")); if (!reason) return;
+  try { await api(`/api/documents/${DOC.id}/reject`, {method:"POST", json:{reviewer, reason}}); } catch (e) { toast(e.message); }
+  renderDoc(DOC.id, false);
+}
+
+/* =========================================================================== routing */
+function route() {
+  clearTimeout(timer);
+  applyChrome();
+  const m = location.hash.match(/^#\/doc\/(\w+)/);
+  (m ? renderDoc(m[1]) : renderInbox()).catch(e => { $("#app").innerHTML = `${banners()}<div class="banner warn">${icon("alert")}<div>${esc(e.message)}</div></div>`; });
+  window.scrollTo(0, 0);
+}
+window.onhashchange = route;
+api("/api/config").then(c => { CONFIG = {...CONFIG, ...c}; }).catch(() => {}).finally(() => {
+  route(); checkHealth(); setInterval(checkHealth, 30000);
+  if (CONFIG.client_render) { pump(); setInterval(pump, 4000); }
+});
+</script>
+</body>
+</html>
