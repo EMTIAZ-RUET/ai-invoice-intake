@@ -1,0 +1,32 @@
+# One command: docker compose up --build   ->  review UI on http://localhost:8000
+services:
+  accounting-api:
+    # The client's accounting system mock, run exactly as delivered (stdlib only, unchanged).
+    image: python:3.12-slim
+    working_dir: /srv
+    volumes:
+      - ./accounting_api.py:/srv/accounting_api.py:ro
+    command: ["python", "-u", "accounting_api.py"]
+    ports:
+      - "${ACCOUNTING_API_HOST_PORT:-8080}:8080"   # host port configurable if 8080 is taken
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      ACCOUNTING_API_URL: http://accounting-api:8080
+    ports:
+      - "${APP_HOST_PORT:-8000}:8000"
+    volumes:
+      - intake-data:/data
+    depends_on:
+      accounting-api:
+        condition: service_healthy
+
+volumes:
+  intake-data:

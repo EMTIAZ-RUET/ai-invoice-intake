@@ -1,0 +1,11 @@
+.venv
+.git
+data
+benchmark
+!benchmark/results/summary.json
+!benchmark/results/per_document.json
+cloudflare
+tests
+**/__pycache__
+.env
+*.md
