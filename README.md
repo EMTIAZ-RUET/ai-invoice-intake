@@ -73,6 +73,7 @@ Red items cannot be approved. Fix them, or click **Reject**.
 Your name, your changes and the time are saved in the **History**.
 
 ### Other buttons
+- **Model benchmark** (top right), or the evaluation card under the numbers: how accurate the AI is — precision, recall, field-level accuracy, a confusion matrix, and a comparison of 12 AI pipelines.
 - **Export CSV**: download a list of all invoices (opens in Excel).
 - **日本語 / EN**: change the language.
 - **Moon / sun icon**: dark or light screen.

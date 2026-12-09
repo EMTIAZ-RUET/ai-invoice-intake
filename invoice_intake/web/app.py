@@ -124,6 +124,12 @@ def benchmark():
     return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/benchmark-summary.json")
+def benchmark_summary():
+    """The production pipeline's key metrics, for the dashboard card."""
+    return benchmark_page.headline(chosen=benchmark_page.system_key(list(settings.models)))
+
+
 @app.get("/healthz")
 def healthz():
     """Liveness: the process is up."""

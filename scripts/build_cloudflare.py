@@ -4,12 +4,13 @@
 
 1. copies the AI instructions and the partner master from the Python code (scripts/sync_cloudflare.py)
 2. builds the site with node (cloudflare/build.mjs): screen, samples, pdf.js, bundled server
-3. writes the benchmark page (invoice_intake/web/benchmark_page.py)
+3. writes the benchmark page and its summary for the dashboard (invoice_intake/web/benchmark_page.py)
 4. refuses to finish if the AI key appears anywhere in what would be published
 """
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -38,6 +39,8 @@ def main() -> None:
     sync_cloudflare.main()
     subprocess.run(["node", "build.mjs"], cwd=ROOT / "cloudflare", check=True)
     (OUT / "benchmark.html").write_text(benchmark_page.render(chosen=benchmark_page.DEFAULT_SYSTEM), encoding="utf-8")
+    (OUT / "benchmark-summary.json").write_text(json.dumps(benchmark_page.headline(chosen=benchmark_page.DEFAULT_SYSTEM)),
+                                                encoding="utf-8")  # the dashboard card
     secrets = [v.encode() for v in secret_values()]
     leaks = [f for f in OUT.rglob("*") if f.is_file() and any(s in f.read_bytes() for s in secrets)]
     if leaks:
