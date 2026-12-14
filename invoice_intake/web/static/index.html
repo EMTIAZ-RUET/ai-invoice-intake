@@ -315,6 +315,7 @@ const T = {
     agreement:"How the AI readers agreed", handwriting:"Handwriting & stamps", raw:"Raw AI output", history:"History",
     field:"Field", votes:"Agree", dissent:"Different answers", none_reported:"None found.",
     readonly:"Read-only demo: a snapshot of a real run. Nothing here calls the AI or the accounting system. To use it for real, run:",
+    public_demo:"Public demo: anyone can try it, no password needed. To protect the AI budget, up to {n} new invoices are read by AI per day (Japan time).",
     benchmark:"Model benchmark", bench_eyebrow:"Model evaluation", bench_sub:"{p} pipelines · {n} test cases",
     bench_open:"Open benchmark", bm_precision:"Precision", bm_recall:"Recall", bm_fields:"Field-level accuracy", bm_cost:"Cost / invoice",
     bench_tip:"Precision: share of auto-registered invoices that were right. Recall: share of registrable invoices automated.", reject_reason:"Why are you rejecting it? (for example: asked the supplier for a corrected invoice)",
@@ -351,6 +352,7 @@ const T = {
     agreement:"AI同士の一致状況", handwriting:"手書き・スタンプ", raw:"AIの出力（生データ）", history:"履歴",
     field:"項目", votes:"一致", dissent:"異なる回答", none_reported:"見つかりませんでした。",
     readonly:"閲覧専用デモ：実際の処理結果のスナップショットです。AIや会計システムは呼び出しません。実際に使うには：",
+    public_demo:"公開デモ：パスワード不要で誰でも試せます。AI費用を守るため、AIで読み取る新しい請求書は1日{n}件までです（日本時間）。",
     benchmark:"モデル評価", bench_eyebrow:"モデル評価", bench_sub:"{p}パイプライン・{n}テストケース",
     bench_open:"ベンチマークを見る", bm_precision:"適合率", bm_recall:"再現率", bm_fields:"項目単位の正解率", bm_cost:"費用／件",
     bench_tip:"適合率：自動登録のうち正しかった割合。再現率：登録できる請求書のうち自動化できた割合。", reject_reason:"却下の理由（例：取引先に訂正版を依頼した）",
@@ -454,6 +456,7 @@ async function checkHealth() {
 function banners() {
   let html = "";
   if (CONFIG.readonly) html += `<div class="banner info">${icon("info")}<div>${esc(t("readonly"))} <code>docker compose up --build</code> · <a href="/benchmark">${esc(t("benchmark"))} →</a></div></div>`;
+  if (CONFIG.daily_ai_limit && !CONFIG.token_required) html += `<div class="banner info">${icon("info")}<div>${esc(t("public_demo").replace("{n}", CONFIG.daily_ai_limit))}</div></div>`;
   for (const p of CONFIG.problems || []) html += `<div class="banner warn">${icon("alert")}<div><b>${esc(t("conf_problem"))}:</b> ${esc(p)}</div></div>`;
   return html;
 }

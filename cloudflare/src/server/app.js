@@ -1,7 +1,7 @@
 // The whole invoice-intake system on Cloudflare Pages (free plan): the screen, the API, the AI reading and the
 // accounting system copy. Same API as invoice_intake/web/app.py, plus three upload steps because the browser turns
 // PDFs/photos into page images (Cloudflare's free plan cannot run a PDF renderer).
-import { IntakeService, UploadError, b64ToBytes, problems, settings } from "./service.js";
+import { IntakeService, LimitError, UploadError, b64ToBytes, problems, settings, todayJapan } from "./service.js";
 import { summary } from "./store.js";
 
 const VERSION = "0.3.0-cloudflare";
@@ -54,6 +54,7 @@ export default {
       resp = await route(request, env, ctx, url, path);
     } catch (e) {
       if (e instanceof HttpError) resp = json({ detail: e.message }, e.status);
+      else if (e instanceof LimitError) resp = json({ detail: e.message }, 429);
       else if (e instanceof UploadError) resp = json({ detail: e.message }, 400);
       else {
         console.error(JSON.stringify({ level: "error", msg: "unhandled error", path, request_id: rid, error: String(e?.stack || e) }));
@@ -97,7 +98,8 @@ async function route(request, env, ctx, url, path) {
   if (method === "GET") {
     if (path === "/api/config") {
       return json({ version: VERSION, models: s.models, policy: s.policy, auto_register: s.autoRegister, min_scan_dpi: s.minScanDpi,
-        token_required: s.tokenRequired, problems: problems(env), readonly: false, client_render: true, samples: SAMPLES, work_slots: s.slots });
+        token_required: s.tokenRequired, problems: problems(env), readonly: false, client_render: true, samples: SAMPLES, work_slots: s.slots,
+        daily_ai_limit: s.dailyAiLimit, ai_reads_today: s.dailyAiLimit && env.DB ? await svc.store.aiReads(todayJapan()) : null });
     }
     if (path === "/api/documents") return json(await svc.store.summaries());
     if (path === "/api/stats") return json(await stats(svc, s));

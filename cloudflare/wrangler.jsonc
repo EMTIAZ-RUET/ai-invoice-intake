@@ -1,7 +1,8 @@
 {
   // The full invoice-intake system on Cloudflare Pages (free plan): https://invoice-intake-demo-crf.pages.dev
   // Build with `python scripts/build_cloudflare.py` (or `make deploy`, which also publishes).
-  // Secrets (never in this file): LITOL_API_KEY (the AI key) and ACTION_TOKEN (the reviewer password):
+  // Secrets (never in this file): LITOL_API_KEY (the AI key) and, optionally, ACTION_TOKEN (a reviewer password).
+  // Without ACTION_TOKEN the demo is open to everyone; DAILY_AI_LIMIT caps the AI readings per day (Japan time).
   //   npx wrangler pages secret put LITOL_API_KEY --project-name invoice-intake-demo
   "name": "invoice-intake-demo",
   "pages_build_output_dir": "./public",
@@ -14,6 +15,7 @@
     "CONSENSUS_POLICY": "majority",
     "AUTO_REGISTER": "true",
     "MIN_SCAN_DPI": "90",
-    "WORK_SLOTS": "1"
+    "WORK_SLOTS": "1",
+    "DAILY_AI_LIMIT": "60"
   }
 }

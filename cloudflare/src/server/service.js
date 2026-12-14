@@ -12,6 +12,9 @@ export const MAX_PAGES = 30;
 
 export class UploadError extends Error {}
 
+/** The public demo's daily AI limit is reached (HTTP 429). */
+export class LimitError extends UploadError {}
+
 export function settings(env) {
   const models = (env.EXTRACTION_MODELS || DEFAULT_MODELS.join(",")).split(",").map((m) => m.trim()).filter(Boolean);
   return {
@@ -21,6 +24,8 @@ export function settings(env) {
     minScanDpi: Number(env.MIN_SCAN_DPI || 90),
     slots: Math.max(1, Number(env.WORK_SLOTS || 1)),
     tokenRequired: Boolean(env.ACTION_TOKEN),
+    // Public demo without a password: at most this many AI readings per day (Japan time). 0 = no limit.
+    dailyAiLimit: Math.max(0, Math.floor(Number(env.DAILY_AI_LIMIT || 0)) || 0),
   };
 }
 
@@ -70,6 +75,7 @@ export class IntakeService {
     if (!["pdf_text", "pdf_scan", "image"].includes(meta.source_kind)) throw new UploadError(`${name}: unknown file kind`);
     const chunks = Number(meta.chunk_count);
     if (!(chunks >= 1 && chunks <= 40)) throw new UploadError(`${name}: wrong number of file parts`);
+    await this.checkDailyLimit(meta.sha256);
     const id = crypto.randomUUID().replaceAll("-", "").slice(0, 12);
     await this.store.create({
       id, filename: name, sha256: meta.sha256, size: meta.size, source_kind: meta.source_kind, page_count: pages,
@@ -77,6 +83,20 @@ export class IntakeService {
       text_layer: meta.source_kind === "pdf_text" ? String(meta.text_layer || "").slice(0, 200000) : null,
     });
     return id;
+  }
+
+  /** Refuse a new upload when today's AI readings plus the ones already waiting would pass the limit.
+   * A file we already have is let through: it is recognised as a duplicate without any AI call. */
+  async checkDailyLimit(sha256 = null) {
+    const limit = this.s.dailyAiLimit;
+    if (!limit) return;
+    if (sha256 && await this.store.hasFile(sha256)) return;
+    const counts = await this.store.counts();
+    const waiting = (counts.uploading || 0) + (counts.queued || 0) + (counts.processing || 0);
+    if ((await this.store.aiReads(todayJapan())) + waiting >= limit) {
+      throw new LimitError(`The public demo reads up to ${limit} invoices with AI per day, and today's limit is reached. ` +
+        "Please try again tomorrow (Japan time), or run it on your own computer with Docker.");
+    }
   }
 
   /** Step 3: everything arrived. Check the file fingerprint, then put it in the queue. */
@@ -120,6 +140,12 @@ export class IntakeService {
         });
         return this.store.get(id);
       }
+      if (!(await this.store.takeAiRead(todayJapan(), this.s.dailyAiLimit))) { // hard stop, even under races
+        await this.store.update(id, "daily AI limit reached - not sent to AI", "system", { status: "failed",
+          issues: [issue("DAILY_LIMIT", "block", `the public demo's limit of ${this.s.dailyAiLimit} AI readings per day is reached - ` +
+            "click Try again tomorrow (Japan time)")] });
+        return this.store.get(id);
+      }
       await this.store.update(id, "AI reading started", "system", { status: "processing" });
       const full = await this.env.DB.prepare("SELECT text_layer FROM documents WHERE id = ?").bind(id).first();
       const doc = {
@@ -157,6 +183,7 @@ export class IntakeService {
     if (doc.status !== "failed") throw new UploadError("only failed documents can be retried");
     const parts = await this.store.uploadedParts(id);
     if (parts.pages !== doc.page_count) throw new UploadError("the upload never finished - please upload the file again");
+    await this.checkDailyLimit(); // a retry always needs the AI
     await this.store.update(id, "retry requested", "system", { status: "queued" });
     return this.store.get(id);
   }

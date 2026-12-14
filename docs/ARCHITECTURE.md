@@ -108,8 +108,11 @@ and a Docker build on every push.
 - **Secrets** come only from the environment (`.env`, Cloudflare secrets) and are git-ignored. Error text from
   the AI service is scrubbed of the key before it is stored or shown. The Cloudflare build refuses to publish
   if the key appears in any output file.
-- **Reviewer password** (`ACTION_TOKEN`): uploads, approvals, retries and reset need it; reading does not.
-  Compared in constant time.
+- **Reviewer password** (`ACTION_TOKEN`, optional): when set, uploads, approvals, retries and reset need it;
+  reading does not. Compared in constant time. The public Cloudflare demo runs without one.
+- **Daily AI limit** (`DAILY_AI_LIMIT`, Cloudflare): caps new AI reads per Japan-time day. Uploads are refused
+  up front when the day is full, and each read takes a slot with one atomic D1 upsert
+  (`... ON CONFLICT DO UPDATE ... WHERE reads < limit RETURNING`), so concurrent uploads cannot overshoot.
 - **Logs** are one JSON object per line with a request id (`logs.py`). `/healthz` says the process is up;
   `/readyz` says it can do the job (settings complete, accounting system reachable, workers alive).
 - **Docker image** runs as a non-root user, has a health check, and fails the build if Japanese text would

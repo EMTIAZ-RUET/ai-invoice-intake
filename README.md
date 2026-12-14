@@ -103,7 +103,7 @@ Your name, your changes and the time are saved in the **History**.
 | `AUTO_REGISTER` | `true` | `false` = nothing is registered until a person approves it. |
 | `MIN_SCAN_DPI` | `90` | Scans worse than this always go to a person. |
 | `WORKERS` | `2` | How many invoices are read at the same time. |
-| `ACTION_TOKEN` | empty | A password for upload, approve and reset. **Set it if other people can reach the screen.** |
+| `ACTION_TOKEN` | empty | Optional password for upload, approve and reset. **Set it if other people can reach the screen.** |
 
 ---
 
@@ -234,24 +234,28 @@ The whole system also runs on Cloudflare, on the **free plan**. No Docker and no
 **Is it the same as the Python version?** Yes. It is written in JavaScript, but a test runs every saved AI answer
 (432 cases) through both versions and requires the same decision, the same checks, the same wording and the same data.
 
-**Passwords:**
-- The AI key and the reviewer password are stored as **Cloudflare secrets**. They are never in the code.
+**Keys and limits:**
+- The AI key is stored as a **Cloudflare secret**. It is never in the code and never sent to the browser.
 - If the AI service ever sends back an error that repeats the key (or part of it), that text is masked as `[hidden]` before it is saved or shown. Before every publish, the build checks that the key is not inside any file it sends to Cloudflare.
-- Uploading, approving and resetting need the reviewer password. Looking at invoices does not.
+- The public demo is **open to everyone, with no password**. To protect the AI budget, it reads at most
+  `DAILY_AI_LIMIT` new invoices per day (60, Japan time; set in `cloudflare/wrangler.jsonc`). The count is kept in
+  D1 and taken in one step, so two people uploading at once cannot go past it. A file it has already read does
+  not count again. When the limit is reached, uploads get a clear message and nothing is registered.
+- Want a password as well? Store an `ACTION_TOKEN` secret: then uploading, approving and resetting need it.
 
 **Put it online (first time):**
 
 ```bash
 cd cloudflare && npm ci && cd ..
-# store the two secrets (you are asked to paste each one; nothing is shown)
+# store the AI key as a secret (you are asked to paste it; nothing is shown)
 cd cloudflare
 npx wrangler pages secret put LITOL_API_KEY --project-name invoice-intake-demo
-npx wrangler pages secret put ACTION_TOKEN  --project-name invoice-intake-demo
+# optional: npx wrangler pages secret put ACTION_TOKEN --project-name invoice-intake-demo
 cd ..
 make deploy        # tests, builds and publishes
 ```
 
-**Try it on your computer first:** put `LITOL_API_KEY=...` and `ACTION_TOKEN=...` in `cloudflare/.dev.vars`, then `make cloud-dev`
+**Try it on your computer first:** put `LITOL_API_KEY=...` in `cloudflare/.dev.vars`, then `make cloud-dev`
 and open http://127.0.0.1:8788. `make e2e-cloud` opens a real browser, loads the 12 samples and checks every result (costs about $0.02).
 
 **Limits:**

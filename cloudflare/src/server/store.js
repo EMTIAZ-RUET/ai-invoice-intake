@@ -21,6 +21,8 @@ const SCHEMA = [
      invoice_number TEXT NOT NULL, issue_date TEXT, due_date TEXT, subtotal INTEGER, tax_amount INTEGER,
      total_amount INTEGER, line_count INTEGER, UNIQUE (partner_code, invoice_number))`,
   "CREATE TABLE IF NOT EXISTS locks (name TEXT PRIMARY KEY, holder TEXT NOT NULL, until INTEGER NOT NULL)",
+  // AI readings per day (Japan date), for the public demo's daily limit. Reset does not clear it.
+  "CREATE TABLE IF NOT EXISTS ai_usage (day TEXT PRIMARY KEY, reads INTEGER NOT NULL)",
 ];
 
 export const isoAt = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "+00:00");
@@ -82,9 +84,31 @@ export class Store {
     return results.map((r) => (r.summary_json ? { ...JSON.parse(r.summary_json), status: r.status } : summary({ ...r, status: r.status })));
   }
 
+  /** Count one AI reading for `day` if fewer than `limit` were made; false when the limit is reached.
+   * One statement, so two readings starting at the same moment cannot both take the last place. */
+  async takeAiRead(day, limit) {
+    if (!(limit > 0)) return true;
+    const row = await this.db.prepare(
+      `INSERT INTO ai_usage (day, reads) VALUES (?, 1)
+         ON CONFLICT(day) DO UPDATE SET reads = reads + 1 WHERE reads < ?
+       RETURNING reads`).bind(day, limit).first();
+    return Boolean(row);
+  }
+
+  async aiReads(day) {
+    const row = await this.db.prepare("SELECT reads FROM ai_usage WHERE day = ?").bind(day).first();
+    return row ? row.reads : 0;
+  }
+
   async counts() {
     const { results } = await this.db.prepare("SELECT status, COUNT(*) AS n FROM documents GROUP BY status").all();
     return Object.fromEntries(results.map((r) => [r.status, r.n]));
+  }
+
+  /** Do we already hold this exact file (so it will not need the AI again)? */
+  async hasFile(sha256) {
+    return Boolean(await this.db.prepare(
+      "SELECT 1 FROM documents WHERE sha256 = ? AND status NOT IN ('failed', 'rejected', 'uploading') LIMIT 1").bind(sha256).first());
   }
 
   async earlierSameFile(id, sha256) {

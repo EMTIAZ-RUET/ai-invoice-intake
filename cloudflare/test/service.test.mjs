@@ -205,3 +205,72 @@ test("readiness says what is missing", async () => {
   assert.equal(r.status, 503);
   assert.match((await r.json()).config[0], /AI key is not set/);
 });
+
+// ---------------------------------------------------------------- public demo: daily AI limit
+test("daily AI limit: uploads past the limit are refused with a clear message", async () => {
+  const { svc, calls } = setup({ DAILY_AI_LIMIT: "2" });
+  await svc.store.ensureSchema();
+  await upload(svc, FILES[0]);
+  await upload(svc, FILES[1]);
+  await assert.rejects(upload(svc, FILES[2]), (e) => e.name === "Error" && /limit is reached/.test(e.message));
+  await drain(svc);
+  assert.equal(new Set(calls.map((c) => c[0])).size, 2); // only two invoices were sent to the AI
+});
+
+test("daily AI limit: two readings racing for the last place cannot both get it", async () => {
+  const { svc } = setup({ DAILY_AI_LIMIT: "1" });
+  await svc.store.ensureSchema();
+  const got = await Promise.all([svc.store.takeAiRead("2026-12-14", 1), svc.store.takeAiRead("2026-12-14", 1)]);
+  assert.deepEqual(got.sort(), [false, true]);
+  assert.equal(await svc.store.aiReads("2026-12-14"), 1);
+  assert.equal(await svc.store.takeAiRead("2026-12-15", 1), true); // a new day starts again
+});
+
+test("daily AI limit: a reading over the limit fails safely and reset does not clear the count", async () => {
+  const { svc, calls } = setup({ DAILY_AI_LIMIT: "2" });
+  await svc.store.ensureSchema();
+  await upload(svc, FILES[0]);
+  await upload(svc, FILES[1]);  // both admitted: 0 read + 1 waiting < 2
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  assert.equal(await svc.store.takeAiRead(today, 2), true); // another reader takes a place first (a race)
+  await drain(svc);
+  const docs = await svc.store.summaries();
+  assert.deepEqual(docs.map((d) => d.status).sort(), ["auto_registered", "failed"]);
+  assert.ok(docs.find((d) => d.status === "failed").open_issues.some((i) => i.code === "DAILY_LIMIT"));
+  assert.equal(new Set(calls.map((c) => c[0])).size, 1); // the refused one never reached the AI
+  await svc.store.reset();
+  await assert.rejects(upload(svc, FILES[2]), /limit is reached/); // reset does not give the places back
+});
+
+test("daily AI limit: the same file again is still accepted (no AI needed) and does not use up the limit", async () => {
+  const { svc, calls } = setup({ DAILY_AI_LIMIT: "1" });
+  await svc.store.ensureSchema();
+  await upload(svc, FILES[3]);
+  await drain(svc);                          // the day's only place is used
+  await upload(svc, FILES[3]);               // same bytes: let through
+  await drain(svc);
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  assert.deepEqual((await svc.store.summaries()).map((d) => d.status).sort(), ["auto_registered", "duplicate"]);
+  assert.equal(await svc.store.aiReads(today), 1);
+  assert.equal(new Set(calls.map((c) => c[0])).size, 1);
+  await assert.rejects(upload(svc, FILES[4]), /limit is reached/); // a new file is still refused
+});
+
+test("web API: without a reviewer password, actions are open and the limit answers 429", async () => {
+  const env = { DB: new FakeD1(), LITOL_API_KEY: "test", DAILY_AI_LIMIT: "1", ASSETS: { fetch: () => new Response("") } };
+  const ctx = { waitUntil() {} };
+  const cfg = await (await app.fetch(new Request("https://x/api/config"), env, ctx)).json();
+  assert.equal(cfg.token_required, false);
+  assert.equal(cfg.daily_ai_limit, 1);
+  const svc = new IntakeService(env);
+  await svc.store.ensureSchema();
+  await svc.store.takeAiRead(new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10), 1);
+  const resp = await app.fetch(new Request("https://x/api/documents", { method: "POST", body: JSON.stringify({}) }), env, ctx);
+  assert.equal(resp.status, 400); // invalid upload is still checked first
+  const doc = CLEAN[FILES[0]];
+  const ok = await app.fetch(new Request("https://x/api/documents", { method: "POST", body: JSON.stringify({
+    filename: FILES[0], size: 10, sha256: "a".repeat(64), source_kind: doc.source_kind, page_count: doc.page_sizes.length,
+    page_sizes: doc.page_sizes, chunk_count: 1 }) }), env, ctx);
+  assert.equal(ok.status, 429);
+  assert.match((await ok.json()).detail, /limit is reached/);
+});

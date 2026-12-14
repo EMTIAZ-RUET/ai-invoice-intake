@@ -4,7 +4,7 @@
 - Submission date (YYYY-MM-DD): 2026-12-14
 - Hours actually spent: 8
 - Repository: https://github.com/EMTIAZ-RUET/ai-invoice-intake
-- How to run it: `cp .env.example .env` (add a Litol AI key), then `docker compose up --build` and open http://localhost:8000 → **Load sample invoices**. Full system online (Cloudflare, free plan): https://invoice-intake-demo-crf.pages.dev (benchmark: `/benchmark`). Viewing is open; uploading and approving need the reviewer password, sent with this submission. Screenshots: `docs/screenshots/`.
+- How to run it: `cp .env.example .env` (add a Litol AI key), then `docker compose up --build` and open http://localhost:8000 → **Load sample invoices**. Full system online (Cloudflare, free plan): https://invoice-intake-demo-crf.pages.dev (benchmark: `/benchmark`). It is open to everyone, with no password: the 12 samples are already processed, and **Reset → Load sample invoices** runs them again. To protect the AI budget, it reads up to 60 new invoices per day (Japan time); a file it has already read does not count. Screenshots: `docs/screenshots/`.
 
 ## 1. Understanding the request
 
