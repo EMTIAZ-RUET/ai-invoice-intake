@@ -216,7 +216,7 @@ cloudflare/                    the online version (JavaScript; see section 7)
   src/server/                    the web API, database and AI client for Cloudflare
 scripts/                       build helpers (Cloudflare build, parity test data, font check)
 tests/                         automatic tests
-docs/                          architecture, screenshots, the original assignment
+docs/                          architecture and screenshots
 ```
 
 ---
@@ -259,4 +259,4 @@ and open http://127.0.0.1:8788. `make e2e-cloud` opens a real browser, loads the
 - The accounting system online is a copy of the mock (same rules, same error codes). A real company's accounting
   system lives inside its own network, so in real use the registering part would run there.
 
-More details: [SUBMISSION.md](SUBMISSION.md) (design and decisions), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (how the code is organised), [benchmark/results/LEADERBOARD.md](benchmark/results/LEADERBOARD.md) (test results) and [docs/TAKE_HOME.md](docs/TAKE_HOME.md) (the original assignment).
+More details: [SUBMISSION.md](SUBMISSION.md) (design and decisions), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (how the code is organised) and [benchmark/results/LEADERBOARD.md](benchmark/results/LEADERBOARD.md) (test results).

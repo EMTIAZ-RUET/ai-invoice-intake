@@ -1,9 +1,10 @@
 # Submission
 
-- Name: <!-- TODO: your name -->
-- Submission date (YYYY-MM-DD): 2026-12-09
-- Hours actually spent: <!-- TODO: your hours -->
-- Repository / how to run it: this folder. `cp .env.example .env` (add a Litol AI key), then `docker compose up --build` and open http://localhost:8000 → **Load sample invoices**. Full system online (Cloudflare, free plan): https://invoice-intake-demo-crf.pages.dev (benchmark: `/benchmark`). Screenshots: `docs/screenshots/`.
+- Name: Emtiaz Uddin Ahmed
+- Submission date (YYYY-MM-DD): 2026-12-14
+- Hours actually spent: 8
+- Repository: https://github.com/EMTIAZ-RUET/ai-invoice-intake
+- How to run it: `cp .env.example .env` (add a Litol AI key), then `docker compose up --build` and open http://localhost:8000 → **Load sample invoices**. Full system online (Cloudflare, free plan): https://invoice-intake-demo-crf.pages.dev (benchmark: `/benchmark`). Viewing is open; uploading and approving need the reviewer password, sent with this submission. Screenshots: `docs/screenshots/`.
 
 ## 1. Understanding the request
 

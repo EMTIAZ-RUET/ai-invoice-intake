@@ -23,3 +23,6 @@ cloudflare/test/fixtures/
 # --- generated / local only ---
 benchmark/results/run.log
 .DS_Store
+
+# --- the assignment text from the company: kept locally, not published ---
+docs/TAKE_HOME.md
