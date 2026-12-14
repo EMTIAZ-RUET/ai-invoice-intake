@@ -19,4 +19,5 @@ ignore = ["E731", "E741", "B905", "B008"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # import invoice_intake from the repo root, however pytest is started
 addopts = "-q"

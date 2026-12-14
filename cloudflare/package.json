@@ -2,7 +2,7 @@
   "name": "invoice-intake-demo",
   "private": true,
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "build": "node build.mjs",
     "dev": "wrangler pages dev public --port 8788 --ip 127.0.0.1",
     "deploy": "wrangler pages deploy --branch main --commit-dirty=true",

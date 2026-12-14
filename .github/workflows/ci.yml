@@ -4,8 +4,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
       - run: pip install -r requirements-dev.txt
       - run: ruff check invoice_intake benchmark tests scripts
@@ -14,10 +14,10 @@ jobs:
     # The Cloudflare (JavaScript) version must give the same answers as the Python code.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: {node-version: "24"}
       - run: pip install -r requirements-dev.txt
       - run: python scripts/make_parity_fixtures.py
@@ -27,5 +27,5 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t invoice-intake .
