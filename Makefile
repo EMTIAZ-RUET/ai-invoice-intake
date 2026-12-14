@@ -6,7 +6,7 @@ help:            ## list targets
 setup:           ## local dev environment (Python 3.12 via uv, Node for the Cloudflare version)
 	uv venv -p 3.12 .venv && uv pip install -p .venv -r requirements-dev.txt
 	cd cloudflare && npm ci
-	@test -f .env || (cp .env.example .env && echo "Created .env - add LITOL_API_KEY")
+	@test -f .env || (cp .env.example .env && echo "Created .env - add LLM_BASE_URL and LLM_API_KEY")
 
 up:              ## start accounting API + review UI (http://localhost:8000)
 	docker compose up --build -d && echo "Review UI: http://localhost:8000"
@@ -29,7 +29,7 @@ test-cloud:      ## Cloudflare version: same answers as Python on every cached A
 lint:
 	.venv/bin/ruff check invoice_intake benchmark tests scripts
 
-bench:           ## run the Litol benchmark (resumable, cached)
+bench:           ## run the model benchmark (resumable, cached)
 	set -a; . ./.env; set +a; .venv/bin/python -m benchmark.run_benchmark
 
 bench-score:     ## re-score cached benchmark calls (free)

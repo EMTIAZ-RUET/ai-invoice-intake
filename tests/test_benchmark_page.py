@@ -11,7 +11,7 @@ def test_page_shows_the_setup_in_use_and_every_setup():
     assert page.count('class="cm-cell') == 9 * 4  # a 3x3 confusion matrix for all conditions + each of the 3
     for term in ("Confusion matrix", "Precision", "Recall", "Field-level accuracy", "Exact match", "Error analysis"):
         assert term in page
-    assert "litol" not in page.lower()
+    assert "gateway" not in page.lower()
 
 
 def test_metrics_of_the_production_pipeline():

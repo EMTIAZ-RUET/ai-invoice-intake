@@ -1,6 +1,6 @@
-"""Minimal OpenAI-compatible chat client for Litol AI (https://litolai.com/v1).
+"""Minimal client for any OpenAI-compatible chat API (set LLM_BASE_URL and LLM_API_KEY).
 
-- one process-wide concurrency limit (Litol allows 3 parallel requests per account)
+- one process-wide concurrency limit (AI providers cap parallel requests per account)
 - retries with backoff on 429 / 5xx / timeouts; 402 (wallet) fails fast
 - every call is metered (tokens, latency, USD where the price is known)
 """
@@ -18,7 +18,7 @@ import httpx
 
 from ..settings import Settings
 
-# USD per 1M tokens (input, output), Litol catalogue as of 2026-12. None = price not published.
+# USD per 1M tokens (input, output), provider price list as of 2026-12. None = price not published.
 PRICES: dict[str, tuple[float, float] | None] = {
     "openai/gpt-6-luna": (0.20, 0.80),
     "anthropic/claude-haiku-5.5": (0.20, 1.00),
@@ -37,7 +37,7 @@ _BEARER = re.compile(r"Bearer\s+\S+", re.IGNORECASE)
 
 def scrub_secrets(text: str) -> str:
     """Error text from the AI service is saved and shown in the app: never let the key (or part of it) through."""
-    key = os.environ.get("LITOL_API_KEY", "")
+    key = os.environ.get("LLM_API_KEY", "")
     out = str(text).replace(key, "[hidden]") if key else str(text)
     return _KEYLIKE.sub("[hidden]", _BEARER.sub("Bearer [hidden]", out))
 
@@ -54,9 +54,9 @@ class ChatResponse:
 
 
 def _api_key() -> str:
-    key = os.environ.get("LITOL_API_KEY", "")
+    key = os.environ.get("LLM_API_KEY", "")
     if not key:
-        raise LLMError("LITOL_API_KEY is not set")
+        raise LLMError("LLM_API_KEY is not set")
     return key
 
 
@@ -80,6 +80,8 @@ class GatewayClient:
         self._http = httpx.Client(timeout=settings.llm_timeout_s)
 
     def __call__(self, model: str, messages: list[dict], max_tokens: int = 8000) -> ChatResponse:
+        if not self.base_url:
+            raise LLMError("LLM_BASE_URL is not set")
         body = {"model": model, "messages": messages, "temperature": 0, "max_tokens": max_tokens}
         headers = {"Authorization": f"Bearer {_api_key()}", "Content-Type": "application/json"}
         last_error = ""

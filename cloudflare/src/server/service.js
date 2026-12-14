@@ -33,7 +33,8 @@ export function settings(env) {
 export function problems(env) {
   const out = [];
   const s = settings(env);
-  if (!env.LITOL_API_KEY) out.push("The AI key is not set (secret LITOL_API_KEY). The AI cannot read invoices without it.");
+  if (!env.LLM_API_KEY) out.push("The AI key is not set (secret LLM_API_KEY). The AI cannot read invoices without it.");
+  if (!env.LLM_BASE_URL) out.push("The AI provider address is not set (secret LLM_BASE_URL). Any OpenAI-compatible API works.");
   if (s.models.length < 2) out.push("EXTRACTION_MODELS needs at least 2 models (two readers that check each other).");
   if (!["majority", "strict"].includes(s.policy)) out.push("CONSENSUS_POLICY must be majority or strict.");
   if (!Number.isFinite(s.minScanDpi)) out.push("MIN_SCAN_DPI must be a number.");

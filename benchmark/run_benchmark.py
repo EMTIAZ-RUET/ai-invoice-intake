@@ -318,7 +318,7 @@ def write_report(summary, results):
         lines.append(f"| {s['system']} | {s['unsafe_auto_registrations']} | {s['decision_accuracy']:.1%} | "
                      f"{s['field_accuracy']:.2%} | {s['doc_exact']:.1%} | {s['auto_rate']:.0%} | {hw} | "
                      f"{s['handwriting_false_alarms']} | {usd} | {s['calls_per_invoice']:.2f} | {s['p50_latency_s']:.1f} |")
-    lines += ["", "\\* includes a model whose Litol price is not published; only priced calls are counted.", ""]
+    lines += ["", "\\* includes a model whose price is not published; only priced calls are counted.", ""]
     (OUT_DIR / "LEADERBOARD.md").write_text("\n".join(lines))
     print("\n".join(lines))
 

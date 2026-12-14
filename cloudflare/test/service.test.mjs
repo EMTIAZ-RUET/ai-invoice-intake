@@ -43,7 +43,7 @@ function fakeChat(calls, failFor = new Set()) {
 
 function setup(env = {}, failFor) {
   const calls = [];
-  const fullEnv = { DB: new FakeD1(), LITOL_API_KEY: "test", ...env };
+  const fullEnv = { DB: new FakeD1(), LLM_API_KEY: "test", LLM_BASE_URL: "https://ai.example/v1", ...env };
   const svc = new IntakeService(fullEnv, { chat: fakeChat(calls, failFor) });
   return { svc, calls, env: fullEnv };
 }
@@ -257,7 +257,7 @@ test("daily AI limit: the same file again is still accepted (no AI needed) and d
 });
 
 test("web API: without a reviewer password, actions are open and the limit answers 429", async () => {
-  const env = { DB: new FakeD1(), LITOL_API_KEY: "test", DAILY_AI_LIMIT: "1", ASSETS: { fetch: () => new Response("") } };
+  const env = { DB: new FakeD1(), LLM_API_KEY: "test", LLM_BASE_URL: "https://ai.example/v1", DAILY_AI_LIMIT: "1", ASSETS: { fetch: () => new Response("") } };
   const ctx = { waitUntil() {} };
   const cfg = await (await app.fetch(new Request("https://x/api/config"), env, ctx)).json();
   assert.equal(cfg.token_required, false);

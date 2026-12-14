@@ -18,4 +18,4 @@ Variants averaged: clean, lowres, skew
 | pair:glm-5.3-flash+minimax-m3 | 0 | 69.4% | 97.84% | 77.8% | 39% | 100% | 0 | 0.00399 | 2.00 | 4.3 |
 | minimax-m3 | 0 | 61.1% | 93.90% | 52.8% | 33% | 100% | 0 | 0.00264 | 1.00 | 3.6 |
 
-\* includes a model whose Litol price is not published; only priced calls are counted.
+\* includes a model whose price is not published; only priced calls are counted.

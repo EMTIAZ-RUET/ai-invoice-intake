@@ -21,7 +21,7 @@ More pictures: [checking a handwritten change](docs/screenshots/review_08_handwr
 
 You need:
 - **Docker Desktop** (installed and running)
-- **A Litol AI key**
+- **An API key from any AI provider with an OpenAI-compatible API** (OpenRouter, Together, DeepInfra, your own vLLM server, ...)
 
 Steps:
 
@@ -29,7 +29,8 @@ Steps:
    ```bash
    cp .env.example .env
    ```
-2. Open `.env` and paste your key after `LITOL_API_KEY=`.
+2. Open `.env`. Put your provider's address after `LLM_BASE_URL=` and your key after `LLM_API_KEY=`.
+   If your provider names the models differently, change `EXTRACTION_MODELS` too.
 3. Start everything with one command:
    ```bash
    docker compose up --build
@@ -97,7 +98,8 @@ Your name, your changes and the time are saved in the **History**.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `LITOL_API_KEY` | — | Your AI key. Required. |
+| `LLM_BASE_URL` | — | Your AI provider's address. Any OpenAI-compatible API. Required. |
+| `LLM_API_KEY` | — | Your AI key. Required. |
 | `EXTRACTION_MODELS` | DeepSeek, GLM, MiniMax | The AI models. The first two read every invoice. The third only helps when they disagree. |
 | `CONSENSUS_POLICY` | `majority` | `strict` = any disagreement goes to a person. |
 | `AUTO_REGISTER` | `true` | `false` = nothing is registered until a person approves it. |
@@ -127,7 +129,7 @@ You need **Python 3.12** and [uv](https://docs.astral.sh/uv/) (and **Node 22+** 
 
 ```bash
 make setup                                        # creates .venv, installs everything, creates .env
-# put your key in .env (LITOL_API_KEY=...)
+# put your provider in .env (LLM_BASE_URL=..., LLM_API_KEY=...)
 set -a; . ./.env; set +a                          # load the settings into this terminal
 .venv/bin/python accounting_api.py &             # 1. the accounting system on :8080
 .venv/bin/python -m invoice_intake serve          # 2. the website on :8000
@@ -235,7 +237,7 @@ The whole system also runs on Cloudflare, on the **free plan**. No Docker and no
 (432 cases) through both versions and requires the same decision, the same checks, the same wording and the same data.
 
 **Keys and limits:**
-- The AI key is stored as a **Cloudflare secret**. It is never in the code and never sent to the browser.
+- The AI key and provider address are stored as **Cloudflare secrets**. It is never in the code and never sent to the browser.
 - If the AI service ever sends back an error that repeats the key (or part of it), that text is masked as `[hidden]` before it is saved or shown. Before every publish, the build checks that the key is not inside any file it sends to Cloudflare.
 - The public demo is **open to everyone, with no password**. To protect the AI budget, it reads at most
   `DAILY_AI_LIMIT` new invoices per day (60, Japan time; set in `cloudflare/wrangler.jsonc`). The count is kept in
@@ -247,15 +249,16 @@ The whole system also runs on Cloudflare, on the **free plan**. No Docker and no
 
 ```bash
 cd cloudflare && npm ci && cd ..
-# store the AI key as a secret (you are asked to paste it; nothing is shown)
+# store the AI provider as secrets (you are asked to paste each one; nothing is shown)
 cd cloudflare
-npx wrangler pages secret put LITOL_API_KEY --project-name invoice-intake-demo
+npx wrangler pages secret put LLM_API_KEY  --project-name invoice-intake-demo
+npx wrangler pages secret put LLM_BASE_URL --project-name invoice-intake-demo
 # optional: npx wrangler pages secret put ACTION_TOKEN --project-name invoice-intake-demo
 cd ..
 make deploy        # tests, builds and publishes
 ```
 
-**Try it on your computer first:** put `LITOL_API_KEY=...` in `cloudflare/.dev.vars`, then `make cloud-dev`
+**Try it on your computer first:** put `LLM_API_KEY=...` and `LLM_BASE_URL=...` in `cloudflare/.dev.vars`, then `make cloud-dev`
 and open http://127.0.0.1:8788. `make e2e-cloud` opens a real browser, loads the 12 samples and checks every result (costs about $0.02).
 
 **Limits:**

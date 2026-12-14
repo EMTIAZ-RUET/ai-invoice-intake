@@ -26,11 +26,11 @@ OUT = ROOT / "cloudflare" / "public"
 
 
 def secret_values() -> list[str]:
-    values = [os.environ.get("LITOL_API_KEY", "")]
+    values = [os.environ.get("LLM_API_KEY", "")]
     env_file = ROOT / ".env"
     if env_file.exists():
         for line in env_file.read_text().splitlines():
-            if line.startswith("LITOL_API_KEY="):
+            if line.startswith("LLM_API_KEY="):
                 values.append(line.split("=", 1)[1].strip().strip('"').strip("'"))
     return [v for v in values if len(v) >= 8]
 

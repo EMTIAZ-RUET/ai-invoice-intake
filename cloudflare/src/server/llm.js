@@ -32,19 +32,20 @@ export function scrubSecrets(text, key) {
 
 /** Returns chat(model, messages) -> {content, usage}. */
 export function makeChat(env) {
-  const base = (env.LITOL_BASE_URL || "https://litolai.com/v1").replace(/\/+$/, "");
+  const base = String(env.LLM_BASE_URL || "").replace(/\/+$/, "");
   const attempts = Number(env.LLM_MAX_ATTEMPTS || 4);
   const timeoutMs = Number(env.LLM_TIMEOUT_S || 120) * 1000;
   return async function chat(model, messages, maxTokens = 8000) {
     try {
       return await attemptChat(model, messages, maxTokens);
     } catch (e) {
-      if (e instanceof LLMError) e.message = scrubSecrets(e.message, env.LITOL_API_KEY);
+      if (e instanceof LLMError) e.message = scrubSecrets(e.message, env.LLM_API_KEY);
       throw e;
     }
   };
   async function attemptChat(model, messages, maxTokens) {
-    if (!env.LITOL_API_KEY) throw new LLMError("the AI key is not set");
+    if (!env.LLM_API_KEY) throw new LLMError("the AI key is not set");
+    if (!base) throw new LLMError("the AI provider address (LLM_BASE_URL) is not set");
     const body = JSON.stringify({ model, messages, temperature: 0, max_tokens: maxTokens });
     let lastError = "";
     for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -52,7 +53,7 @@ export function makeChat(env) {
       try {
         const resp = await fetch(`${base}/chat/completions`, {
           method: "POST", body, signal: AbortSignal.timeout(timeoutMs),
-          headers: { Authorization: `Bearer ${env.LITOL_API_KEY}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${env.LLM_API_KEY}`, "Content-Type": "application/json" },
         });
         const latency = (Date.now() - started) / 1000;
         if (resp.status === 200) {

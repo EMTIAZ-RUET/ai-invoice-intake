@@ -8,7 +8,7 @@ test("key echoed by the AI service is masked", async () => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response(`{"error":"invalid key ${key} (sk-ab...x9Zq)"}`, { status: 401 });
   try {
-    await assert.rejects(makeChat({ LITOL_API_KEY: key, LLM_MAX_ATTEMPTS: "1" })("m", []), (e) => {
+    await assert.rejects(makeChat({ LLM_API_KEY: key, LLM_BASE_URL: "https://ai.example/v1", LLM_MAX_ATTEMPTS: "1" })("m", []), (e) => {
       assert.ok(!e.message.includes("SECRET") && !e.message.includes("sk-ab"), e.message);
       assert.ok(e.message.includes("401"));
       return true;

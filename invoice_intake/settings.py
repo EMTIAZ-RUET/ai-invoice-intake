@@ -36,7 +36,7 @@ class Settings:
     # Below this, small print is unreliable for every model tested, and models can agree on the same
     # misreading. Set between what worked (~108 dpi sample 07) and what failed (~70 dpi).
     min_scan_dpi: float = 90.0
-    llm_base_url: str = "https://litolai.com/v1"
+    llm_base_url: str = ""                     # any OpenAI-compatible API, e.g. https://openrouter.ai/api/v1
     llm_max_concurrency: int = 2
     llm_timeout_s: float = 180.0
     llm_max_attempts: int = 6
@@ -62,9 +62,13 @@ class Settings:
         models = tuple(m.strip() for m in _env("EXTRACTION_MODELS", ",".join(DEFAULT_MODELS)).split(",") if m.strip())
         auto = _env("AUTO_REGISTER", "true").lower()
         policy = _env("CONSENSUS_POLICY", "majority").lower()
-        has_key = bool(os.environ.get("LITOL_API_KEY"))
+        has_key = bool(os.environ.get("LLM_API_KEY"))
+        base_url = _env("LLM_BASE_URL", "").rstrip("/")
         if not has_key:
-            found.append("LITOL_API_KEY is not set: the AI cannot read invoices. Add it to the .env file.")
+            found.append("LLM_API_KEY is not set: the AI cannot read invoices. Add it to the .env file.")
+        if not base_url:
+            found.append("LLM_BASE_URL is not set: add the address of your AI provider "
+                         "(any OpenAI-compatible API) to the .env file.")
         if len(models) < 2:
             found.append("EXTRACTION_MODELS has fewer than 2 models: every invoice will need a person, "
                          "because nothing can confirm a single reading.")
@@ -76,10 +80,10 @@ class Settings:
             models=models,
             consensus_policy=policy if policy in ("majority", "strict") else "majority",
             min_scan_dpi=_number("MIN_SCAN_DPI", 90.0, found),
-            llm_base_url=_env("LITOL_BASE_URL", "https://litolai.com/v1").rstrip("/"),
-            llm_max_concurrency=max(1, int(_number("LITOL_MAX_CONCURRENCY", 2, found))),
-            llm_timeout_s=_number("LITOL_TIMEOUT_S", 180.0, found),
-            llm_max_attempts=max(1, int(_number("LITOL_MAX_ATTEMPTS", 6, found))),
+            llm_base_url=base_url,
+            llm_max_concurrency=max(1, int(_number("LLM_MAX_CONCURRENCY", 2, found))),
+            llm_timeout_s=_number("LLM_TIMEOUT_S", 180.0, found),
+            llm_max_attempts=max(1, int(_number("LLM_MAX_ATTEMPTS", 6, found))),
             has_llm_key=has_key,
             auto_register=auto != "false",
             accounting_api_url=_env("ACCOUNTING_API_URL", "http://localhost:8080").rstrip("/"),
